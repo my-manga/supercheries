@@ -8,6 +8,9 @@ const VERSION = '2026-12-25-9';   // à changer à chaque mise en ligne qui touc
 const SITE_PUBLIC = 'https://my-manga.github.io/supercheries/';
 const FOLLERIES = 'https://my-manga.github.io/folleries/';   // la page qui mène à tous les jeux
 
+const F = self.FolleriesFinition;
+// Page gardée d'une vieille version avec des fichiers neufs (le quart d'heure après une mise en ligne) : on relit la page une fois.
+if (!F) { let deja = 1; try { deja = sessionStorage.getItem('relue'); sessionStorage.setItem('relue', '1'); } catch {} if (!deja) fetch(location.pathname, { cache: 'reload' }).then(() => location.reload(), () => {}); }
 const lire = (k, max) => { try { const v = JSON.parse(localStorage.getItem(JEU + '-' + k)); return v && (!max || Date.now() - v.ts < max) ? v.v : null; } catch { return null; } };
 const garder = (k, v) => { try { v == null ? localStorage.removeItem(JEU + '-' + k) : localStorage.setItem(JEU + '-' + k, JSON.stringify({ v, ts: Date.now() })); } catch {} };
 const actif = v => { try { if (v === undefined) return sessionStorage.getItem(JEU + '-actif'); v ? sessionStorage.setItem(JEU + '-actif', v) : sessionStorage.removeItem(JEU + '-actif'); } catch { return null; } };
@@ -16,7 +19,7 @@ const rid = () => Math.random().toString(36).slice(2, 10);
 const cleNom = n => M.norm(n) || String(n ?? '').trim();   // un nom fait seulement d'émojis est un vrai nom
 const netCode = s => String(s ?? '').normalize('NFD').toUpperCase().replace(/[^A-Z0-9]/g, '');   // « Étable 63 » : l'accent part, la lettre reste
 
-const LOUP = titre => `<svg class="b-loup" viewBox="4 0 292 246" role="img" aria-label="${esc(titre)}">
+const LOUP = titre => `<svg class="b-loup fx-vit" viewBox="4 0 292 246" role="img" aria-label="${esc(titre)}">
 <g stroke="#1b1220" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
 <path d="M62 104c-24-10-44 0-49 22 14 14 36 16 54 4zM238 104c24-10 44 0 49 22-14 14-36 16-54 4z" fill="#ffb3ca"/>
 <path d="M72 96L66 14c0-8 8-10 13-5l54 55zM228 96l6-82c0-8-8-10-13-5l-54 55z" fill="#66779a"/><path d="M84 80l-4-44 34 36zM216 80l4-44-34 36z" fill="#1b1220" stroke="none"/>
@@ -40,7 +43,7 @@ const brut = (k, v = {}) => {
   return s.replace(/\{(\w+)\}/g, (_, x) => typeof v[x] === 'number' ? v[x].toLocaleString(D().nombre) : v[x] ?? '');
 };
 const t = (k, v) => esc(brut(k, v));
-const nb = n => esc(n.toLocaleString(D().nombre));
+const brutNb = n => n.toLocaleString(D().nombre), nb = n => esc(brutNb(n));
 const noms = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + D().ui.et + a.at(-1);
 
 let S = { v: 'accueil' };        // écran courant et formulaires
@@ -95,6 +98,7 @@ function dessiner() {
   const phase = S.v + '|' + (S.v === 'jeu' ? cran(J?.hs) : S.v === 'tele' ? cran(HE) : S.v === 'un' ? L.ph + L.i + '.' + L.pos : '');
   if ((S.sur === 'f' || S.sur === 'c' && !enCours()) && phase !== dernierePhase) S.sur = false;   // la question du retour à Folleries reste pas ouverte d'un écran à l'autre
   const ici = phase + (S.v === 'jeu' ? J?.hs?.tour || '' : S.v === 'tele' ? HE.tour || '' : ''); if (ici !== ecran) { ecran = ici; neufA = Date.now(); }
+  const gens = S.v === 'jeu' ? J?.hs?.pl : S.v === 'tele' ? HE.pl : S.v === 'un' ? L.pl : null; if (gens?.length) F.gang(gens.map(p => p.n));
   const vue = S.v === 'jeu' ? vueJeu() : S.v === 'tele' ? vueTele(HE) : (VUES[S.v] || VUES.accueil)();
   app.classList.toggle('b-tele', S.v === 'tele');
   if (vue !== dernier) {
@@ -109,17 +113,27 @@ function dessiner() {
       if (f) app.querySelector(`[data-a="${f[0]}"]${f[1] ? `[data-i="${f[1]}"]` : ''}`)?.focus({ preventScroll: true });
       if (self.scrollY !== y) self.scrollTo?.(0, y);
     } else { self.scrollTo?.(0, 0); app.querySelector('[data-foyer]')?.focus({ preventScroll: true }); }
+    const type = genre(); F.apres(app, { neuf: phase !== dernierePhase, type, nb: brutNb });
     dernierePhase = phase;
   }
+  if (S.v === 'un') F.suivre(app, pouls(etatPouls()));
   if (S.v === 'jeu' && J?.hs) direct(J.hs); else if (S.v === 'tele') direct(HE);
 }
+// Ce que la finition commune a besoin de savoir pour les sons, les annonces et les animations.
+const GENRES = { salon: 'salon', indices: 'ecrire', chance: 'ecrire', vote: 'vote', devoile: 'montre', points: 'points', fin: 'fin' };
+const genre = () => S.v === 'un' ? GENRES[L.ph] || '' : S.v === 'jeu' || S.v === 'tele' ? GENRES[(S.v === 'jeu' ? J?.hs : HE)?.ph] || 'menu' : 'menu';
+const etatPouls = () => ({ ...L, qn: L.i + 1, tot: L.mots.length, m: M.multDe(L.i + 1, L.mots.length), r: L.i, t: 99, tm: 1 });
+const pouls = s => { const moi = J && s.pl.find(p => p.k === J.k), der = false; return {
+  jeu: JEU + s.g, role: S.v === 'un' ? 'un' : S.v === 'tele' ? 'tele' : H ? 'hote' : 'joueur', type: genre(), ecran: [s.ph, s.r, s.st, s.ph === 'indices' ? s.tour : ''].join(),
+  n: s.pl.filter(p => !p.g).length, t: s.t, tm: s.tm, m: s.m, qn: s.qn, etape: s.st, moi: !!moi, fini: !!moi?.ok,
+  gagnante: s.ph === 'devoile' && der, suspense: s.ph === 'devoile' && !!s.st, double_: F.t(langue, 'double'), final_: F.t(langue, 'finale') }; };
 // Ce qui compte comme un nouvel écran (retour en haut). Pendant les indices, seulement quand ça devient mon tour.
 const cran = s => !s ? '' : s.ph + s.r + (s.ph === 'indices' ? (J && monTour(s) ? 'moi' : '') : s.ph === 'devoile' ? s.st : '');
 function direct(s) {   // ce qui bouge chaque seconde, sans redessiner
   const mettre = (k, x) => app.querySelectorAll(`[data-l="${k}"]`).forEach(e => { if (e.textContent !== x) e.textContent = x; });
   const la = s.pl.filter(p => !p.g && !p.w), faits = la.filter(p => p.ok).length;
   mettre('t', brut('reste', { n: s.t }));
-  mettre('votes', brut('votes_faits', { n: faits, total: la.length }));
+  mettre('votes', brut('votes_faits', { n: faits, total: la.length })); F.suivre(app, pouls(s));
   const b = app.querySelector('#n-barre'); if (b) b.style.width = Math.min(100, 100 * s.t / (s.tm || 1)) + '%';
 }
 // Le bouton Retour du cell : d'un formulaire, il ramène au menu; en partie, il pose la question au lieu de sortir du jeu.
@@ -142,11 +156,11 @@ const adresse = () => location.origin + location.pathname.replace(/[^/]*$/, '');
 const lienPartie = () => adresse() + '?c=' + encodeURIComponent(H.c);
 
 const btn = (a, k, cls = '', plus = '') => `<button type="button" class="b-btn ${cls}" data-a="${a}" ${plus}>${t(k)}</button>`;
-const haut = (droite = '') => `<header class="b-haut"><span class="b-marque">${t('titre')}</span>${droite}</header>`;
+const haut = (droite = '') => `<header class="b-haut"><span class="b-marque">${t('titre')}</span>${droite}${F.bouton(langue)}</header>`;
 const retour = () => btn('accueil', 'menu', 'b-petit b-clair');
 const erreur = () => S.err ? `<p class="b-err" role="alert">${t(S.err)}</p>` : '';
 const hero = (a, b = '') => `<div class="b-hero">${LOUP(brut('mascotte'))}${a}${b}</div>`;
-const puces = pl => `<ul class="b-puces">${pl.map(p => `<li class="${p.g ? 'b-absent' : ''}">${esc(p.n)}</li>`).join('')}</ul>`;
+const puces = pl => F.puces(pl.map(p => ({ n: p.n, absent: p.g, moi: J && p.k === J.k })), 'b-puces');
 const etiquette = s => `<p class="b-etiq"><span>${t('mot_sur', { i: s.qn, n: s.tot })}</span><b class="b-m${+s.m || 1}">${t(s.m === 3 ? 'finale' : 'mult', { n: s.m })}</b></p>`;
 const minuterie = () => `<div class="b-minut"><div class="b-barre"><i id="n-barre"></i></div><span data-l="t"></span></div>`;
 const choixLongueur = (a, v) => `<fieldset class="b-long"><legend>${t('longueur')}</legend>${LONGUEURS.map(n => `<button type="button" class="b-btn b-petit ${v === n ? 'b-sel' : 'b-pale'}" aria-pressed="${v === n}" data-a="${a}" data-i="${n}">${t('mots_n', { n })}</button>`).join('')}</fieldset>`;
@@ -159,18 +173,18 @@ const billet = (x, ouvert) => { const [a, b] = !x ? ['mot_vient', ''] : x.f ? [b
 const billetBouton = x => `<button type="button" class="b-billet" data-a="voir" aria-pressed="${!!S.voir}">${billet(x, S.voir)}</button>`;
 
 // La feuille des indices : la même partout. etat(p) dit quoi écrire quand l'indice manque.
-const feuille = (pl, { tour, moi, fini } = {}) => `<ol class="b-feuille">${pl.map(p => `<li class="${p.i === tour ? 'b-tour' : ''}"><span>${esc(p.n)}${p.i === moi ? ` (${t('toi')})` : ''}</span>${p.h ? `<b>${esc(p.h)}</b>` : `<i>${t(p.i === tour ? 'ecrit' : p.ps || p.g || fini ? 'rien_dit' : 'attend')}</i>`}</li>`).join('')}</ol>`;
+const feuille = (pl, { tour, moi, fini } = {}) => `<ol class="b-feuille">${pl.map(p => `<li class="${p.i === tour ? 'b-tour' : ''}">${F.jeton(p.n)}<span>${esc(p.n)}${p.i === moi ? ` (${t('toi')})` : ''}</span>${p.h ? `<b>${esc(p.h)}</b>` : `<i>${t(p.i === tour ? 'ecrit' : p.ps || p.g || fini ? 'rien_dit' : 'attend')}</i>`}</li>`).join('')}</ol>`;
 const enOrdre = s => (s.o || []).map(i => s.pl.find(p => p.i === i)).filter(Boolean);
 const nomDe = (s, i) => s.pl.find(p => p.i === i)?.n || '?';
 
 const vueVotes = s => {
   const cibles = enOrdre(s).map(p => ({ p, f: Object.keys(s.vo).filter(k => s.vo[k] === p.i).map(k => nomDe(s, k)) })).filter(x => x.f.length).sort((a, b) => b.f.length - a.f.length);
-  return `<h2 class="b-h2">${t('votes_titre')}</h2>${cibles.length ? `<ul class="b-accuses">${cibles.map(x => `<li><b>${esc(x.p.n)}</b><em>${t('votes_n', { n: x.f.length })}</em><span>${esc(noms(x.f))}</span></li>`).join('')}</ul>` : `<p class="b-carte">${t('aucun_vote')}</p>`}`;
+  return `<h2 class="b-h2">${t('votes_titre')}</h2>${cibles.length ? `<ul class="b-accuses">${cibles.map(x => `<li>${F.jeton(x.p.n, 'fx-gros')}<b>${esc(x.p.n)}</b><em>${t('votes_n', { n: x.f.length })}</em><span>${F.votants(x.f)}</span></li>`).join('')}</ul>` : `<p class="b-carte">${t('aucun_vote')}</p>`}`;
 };
-const vueImposteur = s => `<div class="b-hero b-demasque">${LOUP(brut('mascotte'))}<p>${t('imposteur_etait')}</p><h1 class="b-grandnom">${esc(nomDe(s, s.im))}</h1><p>${t(s.dm ? 'demasque' : s.eg ? 'sauve_egal' : 'sauve')}</p></div>`;
+const vueImposteur = s => `<div class="b-hero b-demasque"><div class="fx-tremble">${LOUP(brut('mascotte'))}</div><p>${t('imposteur_etait')}</p><h1 class="b-grandnom fx-suspense">${F.jeton(nomDe(s, s.im), 'fx-gros')} ${esc(nomDe(s, s.im))}</h1><p class="fx-suspense">${t(s.dm ? 'demasque' : s.eg ? 'sauve_egal' : 'sauve')}</p></div>`;
 const vueDevoile = s => etiquette(s) + (s.st ? vueImposteur(s) : vueVotes(s));
 const rangs = pl => { const l = pl.slice().sort((a, b) => b.s - a.s); return l.map(p => ({ ...p, rang: l.findIndex(x => x.s === p.s) + 1 })); };
-const tableau = (pl, k, fin) => `<ol class="b-tableau">${rangs(pl).map(p => `<li class="${p.k && p.k === k ? 'b-moi' : ''} ${fin && p.rang === 1 ? 'b-premier' : ''}"><span class="b-rang">${p.rang}</span><span class="b-nom">${esc(p.n)}</span>${p.d ? `<b class="b-pts">+${nb(p.d)}</b>` : ''}<span class="b-tot">${nb(p.s)}</span></li>`).join('')}</ol>`;
+const tableau = (pl, k) => F.rangs(pl, { cls: 'b-tableau', moi: k, nb: brutNb });
 const monRang = (pl, k) => {
   const p = k && rangs(pl).find(p => p.k === k); if (!p) return `<h2>${t('pointage')}</h2>`;
   return `<h2>${!p.s ? t('pointage') : p.rang > 1 ? t('rang', { n: p.rang }) : t(rangs(pl).filter(x => x.rang === 1).length > 1 ? 'egal_tete' : 'mene')}</h2><p>${p.d ? t('gain', { n: p.d }) : t('gain_0')} ${t('total', { n: p.s })}</p>`;
@@ -183,10 +197,14 @@ const vuePoints = (s, k) => {
 };
 const vueFin = (s, k) => {
   const g = M.gagnants(s.pl);
-  return `${hero(`<h1 class="b-grandnom">${t(g.length > 1 ? 'egalite' : 'gagne', { noms: noms(g) })}</h1>`)}
-<section class="b-carte">${tableau(s.pl.map(p => ({ ...p, d: 0 })), k, true)}</section>
+  return `<div class="b-petithero">${hero(`<h1 class="b-grandnom fx-titre-fin">${t(g.length > 1 ? 'egalite' : 'gagne', { noms: noms(g) })}</h1>`)}</div>
+${F.podium(s.pl, { moi: k, nb: brutNb })}
 ${s.bons?.length ? `<h2 class="b-h2">${t('palmares')}</h2><ol class="b-feuille b-bilan">${s.bons.map(b => `<li><b>${esc(b.m)}</b><span>${t('bilan_' + b.q, { nom: b.n })}</span></li>`).join('')}</ol>` : ''}`;
 };
+
+const regles = () => `<details class="b-carte"><summary>${t('comment')}</summary><ol>${D().ui.regles.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>`;
+const COCHE = '<div class="fx-coche" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17l7 7L26 9"/></svg></div>';
+const quiReste = s => { const l = s.pl.filter(p => !p.g && !p.w); return l.length > 1 ? F.puces(l.map(p => ({ n: p.n, fait: p.ok, attend: !p.ok }))) : ''; };
 
 const VUES = {
 change: () => vueChange(S.va),
@@ -198,7 +216,7 @@ ${S.err ? `<div class="b-carte">${erreur()}</div>` : ''}
 ${R.surClaude ? `<div class="b-carte"><p>${t('essai_prive')}</p>${SITE_PUBLIC ? `<a class="b-btn" href="${SITE_PUBLIC}" target="_blank" rel="noopener">${t('b_site')}</a>` : ''}</div>` : ''}
 ${ap ? `<div class="b-carte b-reprise"><p>${gt(ap.c ? 'suite_code' : 'suite', { code: ap.c })}</p><button type="button" class="b-btn" data-a="g_suite">${gt('b_suite')}</button></div>` : ''}
 ${rep ? `<div class="b-carte b-reprise"><p>${rep[1]}</p>${btn(rep[0], 'b_reprendre')}</div>` : ''}
-<div class="b-pile">${btn('f_un', 'b_un')}${btn('f_tele', 'b_tele', 'b-pale')}${btn('f_creer', 'b_creer', 'b-pale')}${btn('f_joindre', 'b_joindre', 'b-pale')}${R.surClaude ? '' : `<a class="b-btn b-clair" href="${FOLLERIES}">${t('b_folleries')}</a>`}</div>
+${F.tuiles(langue, { creer: 'f_creer', joindre: 'f_joindre', tele: 'f_tele', un: 'f_un' }, { fort: 'b-btn', pale: 'b-btn b-pale' })}<div class="b-pile">${R.surClaude ? '' : `<a class="b-btn b-clair" href="${FOLLERIES}">${t('b_folleries')}</a>`}</div>
 <details class="b-carte"><summary>${t('comment')}</summary><ol>${D().ui.regles.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p>${t('regles_plus')}</p><p class="b-menu">${t(R.surClaude ? 'prive' : 'relais')}</p></details>
 ${codesLangue.length > 1 ? `<fieldset class="b-long"><legend>${t('langue')}</legend>${codesLangue.map(c => `<button type="button" class="b-btn b-petit ${c === langue ? 'b-sel' : 'b-pale'}" aria-pressed="${c === langue}" data-a="langue" data-i="${esc(c)}">${esc(LANGUES[c].nom)}</button>`).join('')}</fieldset>` : ''}
 ${options.quitter ? btn('sortir', 'quitter', 'b-clair') : ''}`;
@@ -230,7 +248,7 @@ un() {
 };
 const formulaire = () => `<form id="f-rep" class="b-carte"><label for="n-rep">${t('ton_indice')}</label><input id="n-rep" maxlength="${M.MAX_INDICE}" autocomplete="off" autocapitalize="none" enterkeyhint="send" placeholder="${t('indice_ph')}" data-foyer>${erreur()}<button class="b-btn">${t('b_envoyer')}</button></form>`;
 const formChance = s => `<form id="f-chance" class="b-carte"><h2>${t('chance_titre')}</h2><p>${t('chance_texte', { n: M.TROUVE * s.m })}</p><label for="n-rep">${t('chance_champ')}</label><input id="n-rep" maxlength="${M.MAX_INDICE + 6}" autocomplete="off" autocapitalize="none" enterkeyhint="send" data-foyer>${erreur()}<button class="b-btn">${t('b_deviner')}</button></form>`;
-const listeVotes = (s, moi, vote) => `<div class="b-suspects">${enOrdre(s).filter(p => p.i !== moi).map(p => `<button type="button" class="b-suspect ${p.i === vote ? 'b-sel' : ''}" aria-pressed="${p.i === vote}" data-a="voter" data-i="${esc(p.i)}"><span>${esc(p.n)}</span>${p.h ? `<b>${esc(p.h)}</b>` : `<i>${t('rien_dit')}</i>`}</button>`).join('')}</div>`;
+const listeVotes = (s, moi, vote) => `<div class="b-suspects">${enOrdre(s).filter(p => p.i !== moi).map(p => `<button type="button" class="b-suspect ${p.i === vote ? 'b-sel' : ''}" aria-pressed="${p.i === vote}" data-a="voter" data-i="${esc(p.i)}">${F.jeton(p.n)}<span>${esc(p.n)}</span>${p.h ? `<b>${esc(p.h)}</b>` : `<i>${t('rien_dit')}</i>`}</button>`).join('')}</div>`;
 const question = oui => `<div class="b-carte b-sur" role="alertdialog"><p>${t(H ? 'sur_h' : 'sur_j')}</p><div class="b-duo">${btn(oui, 'b_oui')}${btn('pas_sur', 'b_non', 'b-pale')}</div>${oui === 'quitter' && enCours() ? jeux() : ''}</div>`;
 const confirmation = () => S.sur === true ? question('quitter') : S.sur === 'c' && enCours() ? jeux() : '';
 // À la fin d'une partie. Sur plusieurs cells, la question se pose à la place du bouton : l'hôte qui s'en va ferme la partie de tout le monde.
@@ -270,7 +288,7 @@ function vueJeu() {
   if (!moi) return tete + hero(`<h2>${t('connexion', { code: J.code })}</h2>`);
   if (moi.w) return tete + hero(`<h2>${t(s.qn < s.tot ? 'prochaine' : 'prochaine_partie')}</h2>`);
   switch (s.ph) {
-  case 'salon': return tete + (H ? salonHote(s) : `${hero(`<h2>${t('salon_attente')}</h2>`, `<p>${t('salon_attente2')}</p><p>${t('categorie')} : <b>${t('cat_' + (s.k || 'a'))}</b></p>`)}${puces(s.pl)}${enChemin(s)}`);
+  case 'salon': return tete + (H ? salonHote(s) : `${hero(`<h2>${t('salon_attente')}</h2>`, `<p>${t('salon_attente2')}</p><p>${t('categorie')} : <b>${t('cat_' + (s.k || 'a'))}</b></p>`)}${puces(s.pl)}${enChemin(s)}${regles()}`);
   case 'indices': {
     const x = secret(s); let corps;
     if (monTour(s) && !enRoute(s, moi)) { if (refuse(s, moi) && !S.err) S.err = 'e_mot'; corps = `<h2 class="b-h2">${t('a_toi')}</h2>${moi.ps ? `<p class="b-dit">${t('passe_tour')}</p>` : ''}${formulaire()}`; }
@@ -289,10 +307,10 @@ function vueJeu() {
 function salonHote(s) {
   const n = s.pl.filter(p => !p.g).length, manque = M.MIN_JOUEURS - n;
   return `<section class="b-carte"><h2>${t('salon_titre')}</h2>
-${R.surClaude ? `<p>${t('salon_prive')}</p>` : `<div class="b-inviter"><div id="n-qr" role="img" aria-label="${t('qr')}"></div><p>${t('salon_qr', { site: adresse().replace(/^https?:\/\//, '') })}</p></div>`}
+${R.surClaude ? `<p>${t('salon_prive')}</p>` : `<div class="b-inviter"><div id="n-qr" role="img" aria-label="${t('qr')}"></div><p>${t('salon_qr', { site: '|' }).replace('|', F.site(adresse().replace(/^https?:\/\//, '')))}</p></div>`}
 <p class="b-codegros">${esc(H.c)}</p>${R.surClaude || H.tele ? '' : btn('inviter', S.copie ? 'copie' : 'b_inviter', 'b-pale')}</section>
 ${puces(s.pl)}${enChemin(s)}<p class="b-dit">${t('joueurs_n', { n })}. ${manque > 0 ? t('encore_n', { n: manque }) : t('salon_pret')}</p>
-<div class="b-reglages">${choixLongueur('h_long', H.tot)}${choixCategorie('h_cat', H.cat)}</div>${btn('h_partir', 'b_partir', '', manque > 0 ? 'disabled' : '')}${jeux()}
+<div class="b-reglages">${choixLongueur('h_long', H.tot)}${choixCategorie('h_cat', H.cat)}</div>${`<div class="fx-pied">${btn('h_partir', 'b_partir', '', manque > 0 ? 'disabled' : '')}</div>`}${jeux()}
 <p class="b-dit">${t(H.tele ? 'garder_tele' : 'garder_cell')}</p>`;
 }
 // L'écran télé : il tient la partie et montre ce que tout le monde a le droit de voir. Jamais le mot ni l’imposteur avant le dévoilement.
@@ -302,7 +320,7 @@ function vueTele(s) {
   case 'salon': return `${tete}<div class="b-deux">${hero(`<h1>${t('titre')}</h1>`)}<div>${salonHote(s)}</div></div>`;
   case 'indices': return `${tete}${etiquette(s)}${minuterie()}<h2 class="b-h2">${t('a_nom', { nom: nomDe(s, s.tour) })}</h2>${feuille(enOrdre(s), { tour: s.tour })}<p class="b-dit">${t('tele_mot')}</p>${passer('b_tour')}`;
   case 'vote': return `${tete}${etiquette(s)}${minuterie()}<h2 class="b-h2">${t('vote_titre')}</h2>${feuille(enOrdre(s), { fini: 1 })}<p class="b-dit">${t('tele_voter')} <span data-l="votes"></span></p>
-<ul class="b-puces">${s.pl.filter(p => !p.w).map(p => `<li class="${p.g ? 'b-absent' : p.ok ? '' : 'b-pasfait'}">${esc(p.n)}${p.ok ? ' ✓' : ''}</li>`).join('')}</ul>${passer('b_passer')}`;
+${F.puces(s.pl.filter(p => !p.w).map(p => ({ n: p.n, absent: p.g, fait: p.ok, attend: !p.ok })), 'b-puces')}${passer('b_passer')}`;
   case 'devoile': return tete + vueDevoile(s) + passer('b_passer');
   case 'chance': return `${tete}${etiquette(s)}${minuterie()}${message('chance_de', 'chance_autres', { nom: nomDe(s, s.im) })}${feuille(enOrdre(s), { fini: 1 })}${passer('b_passer')}`;
   case 'points': return tete + manque(s) + vuePoints(s) + suivantHote(s);
@@ -609,6 +627,7 @@ const GESTES = {
 };
 const doigt = e => e.isTrusted || self.FOLLERIES_DOIGT;
 app.addEventListener('click', e => { if (H || J || L) eveil(); const b = e.target.closest('[data-a]'); if (b && doigt(e) && Date.now() - neufA < 350) return; if (b && !b.disabled) GESTES[b.dataset.a]?.(+b.dataset.i, b.dataset.i); });
+F.installer(app);
 app.addEventListener('input', e => { if (e.target.id === 'n-rep' && S.v === 'un') S.saisie = e.target.value; if (e.target.id === 'n-rep' && S.v === 'jeu' && J?.hs) { J.brouillon = { r: J.hs.r + J.hs.ph, t: e.target.value }; garderJ(); } });
 app.addEventListener('submit', e => {
   e.preventDefault();

@@ -41,7 +41,7 @@ class Cell {
   async voit(x) { return (await this.texte()).includes(x); }
   ecrire(t) { return this.remplir({ 'n-rep': t }, 'f-rep'); }
   // vote pour ce nom, ou au hasard
-  voter(nom) { return this.js(`(()=>{const b=[...document.querySelectorAll('[data-a="voter"]')];const x=${JSON.stringify(nom || '')}?b.find(e=>e.querySelector('span').textContent===${JSON.stringify(nom || '')}):b[Math.random()*b.length|0];if(!x)throw new Error('pas de vote possible : '+document.querySelector('#app').textContent.slice(0,200));x.click();return x.querySelector('span').textContent})()`); }
+  voter(nom) { return this.js(`(()=>{const b=[...document.querySelectorAll('[data-a="voter"]')];const x=${JSON.stringify(nom || '')}?b.find(e=>e.querySelector('span:not(.fx-jeton)').textContent===${JSON.stringify(nom || '')}):b[Math.random()*b.length|0];if(!x)throw new Error('pas de vote possible : '+document.querySelector('#app').textContent.slice(0,200));x.click();return x.querySelector('span:not(.fx-jeton)').textContent})()`); }
   a(s) { return this.js(`!!document.querySelector(${JSON.stringify(s)})`); }
   deviner(t) { return this.remplir({ 'n-rep': t }, 'f-chance'); }
 }

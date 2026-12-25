@@ -63,7 +63,7 @@ async refus(url, r) {     // le mot secret donné comme indice : refusé, et seu
 },
 async modes(url, r) {     // mêmes quatre choix que Menteries et Niaiseries, code QR, 4 joueurs exigés, P'tits tannants
   const c = new Cell('Un', url, r.ports); await c.pret;
-  assert.deepEqual(await c.js(`[...document.querySelectorAll('.b-pile [data-a]')].map(b=>b.textContent)`), ['Jouer sur un seul téléphone', 'Créer une partie (écran télé)', 'Créer une partie, tout le monde sur son cell', 'Rejoindre avec un code']);
+  assert.deepEqual(await c.js(`[...document.querySelectorAll('.fx-tuile b')].map(b=>b.textContent)`), ['Créer une partie', 'Rejoindre', 'Écran télé', 'Un seul cell']);
   const code = await c.creer(), lu = await lireQR(c); assert.equal(lu, url + '?c=' + code); const g = [c];
   for (const n of ['Deux', 'Trois', 'Quatre']) { assert(await c.js(`document.querySelector('[data-a=h_partir]').disabled`)); const d = new Cell(n, lu, r.ports); await d.pret; assert.equal(await d.js(`document.querySelector('#n-code').value`), code); await d.remplir({ 'n-nom': n }, 'f-joindre'); g.push(d); await jusqua(() => c.voit(g.length + ' joueurs')); }
   await c.tap('h_cat', 'k'); await jusqua(() => g[1].voit('P’tits tannants')); await partir(c); assert.equal(await jouer(c, g), 4); const H = await etatHote(c); assert(H.mots.every(p => p.c !== 'a'), 'mot pour adultes chez les enfants'); return 'par code QR, P’tits tannants';
@@ -76,7 +76,7 @@ async tele(url, r) {      // l'écran télé montre jamais le mot ni l'imposteur
     const n = await jouer(tient, c, { pendant: async (i, H) => { await propre(H, 'indices'); if (i === 2 && partie === 1) { T = await T.recharge(); await jusqua(() => T.voit('C’est à '), 9000, 'télé rechargée'); await dors(1500); } }, auVote: async (i, H) => { await propre(H, 'vote'); assert.equal(await T.js(`document.querySelectorAll('.b-feuille b').length`), 5); if (i === 3 && partie === 1) { T = await T.recharge(); await jusqua(() => T.voit('votez sur vos cells'), 9000, 'télé rechargée au vote'); await dors(1500); } } });
     assert.equal(n, 4); assert.equal((await etatHote(T)).pl.length, 5); if (partie === 1) { await T.tap('h_encore'); await jusqua(() => c[4].voit('T’es dedans')); }
   }
-  await T.tap('sur'); await T.tap('quitter'); await jusqua(() => c[0].voit('a fermé la partie')); assert(await T.voit('Jouer sur un seul téléphone')); return '5 joueurs, deux parties, deux rechargements';
+  await T.tap('sur'); await T.tap('quitter'); await jusqua(() => c[0].voit('a fermé la partie')); assert(await T.voit('Un seul cell')); return '5 joueurs, deux parties, deux rechargements';
 },
 async unseul(url, r) {    // un seul cell : le mot apparaît seulement entre « C'est moi » et l'envoi, même après un rechargement
   let c = new Cell('Solo', url, r.ports); await c.pret; await c.tap('f_un'); await c.remplir({ 'n-j0': 'Aa', 'n-j1': 'Bb', 'n-j2': 'aa' }, 'f-noms'); assert(await c.voit('au moins 4')); await c.remplir({ 'n-j3': 'Dd' }, 'f-noms'); assert(await c.voit('même nom')); await c.remplir({ 'n-j2': 'Cc' }); await c.tap('ajouter'); await c.remplir({ 'n-j4': 'Ee' }); await c.tap('long_un', 4); await c.js(`document.querySelector('#f-noms').requestSubmit()`);

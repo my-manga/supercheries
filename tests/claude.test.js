@@ -12,7 +12,7 @@ const room = { async join(nom) {
 function page() {
   const w = new JSDOM('<main id="app"></main>', { url: 'https://exemple.test/', runScripts: 'outside-only', pretendToBeVisual: true }).window;
   w.claude = { use: async n => n === 'room' ? room : null }; w.scrollTo = () => {}; w.TextEncoder = TextEncoder; w.TextDecoder = TextDecoder;
-  for (const f of ['lib/tweetnacl-1.0.3.min.js', 'langues/fr-CA.js', 'js/reseau.js', 'js/secret.js', 'js/moteur.js', 'js/supercheries.js']) w.eval(lire(f)); w.eval(`Supercheries.monter(document.getElementById('app'))`);
+  for (const f of ['lib/tweetnacl-1.0.3.min.js', 'langues/fr-CA.js', 'langues/finition.fr-CA.js', 'js/finition.js', 'js/reseau.js', 'js/secret.js', 'js/moteur.js', 'js/supercheries.js']) w.eval(lire(f)); w.eval(`Supercheries.monter(document.getElementById('app'))`);
   const q = s => w.document.querySelector(s);
   return { w, q, t: () => q('#app').textContent, tap: (a, i) => { const b = q(`[data-a="${a}"]${i === undefined ? '' : `[data-i="${i}"]`}`); assert(b && !b.disabled, a + ' : ' + q('#app').textContent.slice(0, 200)); b.click(); }, form: (id, o) => { for (const k in o) { q('#' + k).value = o[k]; q('#' + k).dispatchEvent(new w.Event('input', { bubbles: true })); } q('#' + id).dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); } };
 }

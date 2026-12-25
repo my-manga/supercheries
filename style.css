@@ -83,7 +83,7 @@ button.b-billet{cursor:pointer}
 .b-sel i{color:inherit}
 .b-accuses{list-style:none;display:grid;gap:10px}
 .b-accuses li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;background:var(--papier);color:var(--texte);border-radius:10px;padding:14px 16px}
-.b-accuses b{flex:1 1 60%;font:400 23px/1.15 var(--titre);overflow-wrap:anywhere}.b-accuses em{flex:none;font-style:normal;font-weight:700;background:var(--rose);color:var(--noir);border-radius:14px;padding:3px 12px}.b-accuses span{flex:1 0 100%}
+.b-accuses b{flex:1 1 0;font:400 23px/1.15 var(--titre);overflow-wrap:anywhere}.b-accuses em{flex:none;font-style:normal;font-weight:700;background:var(--rose);color:var(--noir);border-radius:14px;padding:3px 12px}.b-accuses>li>span:last-child{flex:1 0 100%}
 .b-demasque{animation:b-monte .5s ease-out}
 .b-pts{background:var(--rose);color:var(--noir);border-radius:12px;padding:2px 9px;white-space:nowrap}
 .b-dit{margin:14px 0!important;text-align:center;font-weight:700}
@@ -117,3 +117,11 @@ button.b-billet{cursor:pointer}
 /* l'en-tête : le nom du jeu et le bouton gardent leur place, c'est le nom du joueur qui se coupe */
 .b-marque,.b-haut .b-btn{flex:none}
 .sup [aria-busy=true]{opacity:.6}
+/* finition commune : les couleurs de Supercheries */
+.sup{--fx-accent:var(--rose);--fx-sur-accent:var(--noir);--fx-carte:var(--papier);--fx-encre:var(--texte);--fx-creux:color-mix(in srgb,var(--texte) 7%,var(--papier));--fx-sol:var(--fond);--fx-alerte:#c2104e;--fx-titre:var(--titre)}
+.b-petithero .b-loup{width:min(150px,40vw);margin-bottom:0}
+.b-feuille li,.b-suspect{grid-template-columns:auto minmax(0,2fr) minmax(0,3fr)!important;align-items:center!important;gap:10px!important}
+.b-bilan li{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+.b-grandnom .fx-jeton{vertical-align:-.18em}
+
+.b-accuses .fx-gros{width:44px;height:44px;font-size:20px;border-width:3px;box-shadow:inset 0 -4px 0 rgb(0 0 0/.16)}
