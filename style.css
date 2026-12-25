@@ -24,6 +24,7 @@ min-height:100vh;min-height:100dvh;box-sizing:border-box;background:var(--fond);
 .b-duo{display:flex;gap:10px;margin-top:14px}.b-duo>*{flex:1 1 0}
 .b-btn{display:block;width:100%;min-height:56px;padding:12px 20px;border:0;border-radius:28px;background:var(--bouton);color:var(--surbouton);font:700 18px/1.2 Cabin,system-ui,sans-serif;white-space:normal;cursor:pointer;touch-action:manipulation}
 .b-carte .b-btn,.b-carte .b-inviter{margin-top:14px}
+.sup>.b-btn{margin-top:16px}
 .b-duo .b-btn{margin-top:0}
 .b-btn:active{transform:scale(.98)}
 .b-btn:disabled{opacity:.4;cursor:not-allowed}
