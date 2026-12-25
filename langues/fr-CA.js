@@ -17,7 +17,7 @@ b_tele: 'Créer une partie (écran télé)',
 b_creer: 'Créer une partie, tout le monde sur son cell',
 b_joindre: 'Rejoindre avec un code',
 b_un: 'Jouer sur un seul téléphone',
-menu: 'Menu', quitter: 'Quitter',
+menu: 'Menu', quitter: 'Quitter', b_folleries: 'Retour à Folleries',
 comment: 'Comment on joue',
 regles: [
   'Tout le monde reçoit le même mot secret, sauf l’imposteur, qui voit rien.',

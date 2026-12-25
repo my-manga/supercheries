@@ -92,7 +92,7 @@ async unseul(url, r) {    // un seul cell : le mot apparaît seulement entre « 
     }
     await cache(l, 'table'); await c.tap('un_voter'); for (let k = 0; k < 5; k++) { await cache(l, 'vote'); await c.tap('un_moi'); assert.equal(await c.js(`document.querySelectorAll('[data-a=voter]').length`), 4); if (k === 3) { c = await c.recharge(); assert(await c.voit('Passe le cell à')); await c.tap('un_moi'); } const q = l.ordre[k], v = q === l.im ? l.pl.find((p, x) => x !== q).n : i % 2 ? l.pl[l.im].n : l.pl.find((p, x) => x !== q && x !== l.im).n; await c.voter(v); }
     assert(await c.voit('Les accusations')); await cache(l, 'votes'); await c.tap('un_suite'); assert(await c.voit('L’imposteur, c’était')); await c.tap('un_suite'); if (i % 2) { await cache(l, 'chance'); if (i === 3) deviné++; await c.deviner(i === 3 ? l.mots[l.i].m : 'la dinde'); }
-    assert(await c.voit('Le mot, c’était' + l.mots[l.i].m)); await c.tap('un_mot'); if (i === 4) { assert(await c.voit('Les mots de la partie')); if (partie === 1) await c.tap('un_encore'); }
+    assert(await c.voit('Le mot, c’était' + l.mots[l.i].m)); await c.tap('un_mot'); if (i === 4) { assert(await c.voit('Les mots de la partie')); if (partie === 1) await c.tap('un_encore'); else { await c.tap('folleries'); assert.equal(await c.js(`localStorage.getItem('supercheries-un')`), null); } } else assert(!(await c.voit('Retour à Folleries')), 'bouton en pleine partie');
   }
   return 'deux parties à 5, rechargée sur le mot et sur le vote';
 },
@@ -150,6 +150,17 @@ async dix(url, r) {       // 10 joueurs, 11e refusé
 },
 async panne(url, r) {     // un relais tombe en pleine partie, un autre a jamais répondu
   const [c] = await gang(4, url, [r.ports[0], r.ports[1], 'ws://127.0.0.1:9/mqtt']); await partir(c[0]); assert.equal(await jouer(c[0], c, { auVote: async i => { if (i === 2) r.couper(0); } }), 4); return 'finie avec un seul relais sur trois';
+},
+async folleries(url, r) { // le retour à Folleries : à l'accueil et à la fin, jamais pendant une partie
+  const F = 'https://my-manga.github.io/folleries/', ici = await site((f, x) => f === 'supercheries.js' ? String(x).replace('location.assign(FOLLERIES)', 'self.PARTI = FOLLERIES') : x), parti = x => jusqua(() => x.js(`self.PARTI === '${F}'`), 3000, x.nom + ' part'), pas = async x => assert(!(await x.voit('Retour à Folleries')), x.nom + ' voit le bouton en pleine partie');
+  const u = new Cell('Solo', ici, r.ports); await u.pret; assert.equal(await u.js(`document.querySelector('.b-pile a').href`), F); assert.equal(await u.js(`document.querySelector('.b-pile a').textContent`), 'Retour à Folleries');
+  const [c, code] = await gang(4, ici, r.ports); for (const x of c) await pas(x); await partir(c[0]); const veille = async () => { for (const x of c) await pas(x); };
+  await jouer(c[0], c, { pendant: veille, auVote: veille, apres: veille }); for (const x of c) await jusqua(() => x.a('[data-a=folleries]'));
+  await c[2].tap('folleries'); assert(await c[2].voit('Quitter la partie?')); await c[2].tap('pas_sur'); assert(!(await c[2].js(`self.PARTI`))); assert(await c[2].a('[data-a=folleries]'));
+  await c[1].tap('folleries'); await c[0].tap('folleries'); assert(await c[0].voit('Fermer la partie pour tout le monde?')); await c[0].tap('h_encore'); await jusqua(() => c[1].voit('T’es dedans')); for (const x of c) { await pas(x); assert(!(await x.a('[data-a=folleries_oui]')), 'question restée ouverte'); assert(await x.a('[data-a=sur]')); }
+  await partir(c[0]); await jouer(c[0], c, {}); for (const x of c) await jusqua(() => x.a('[data-a=folleries]'));
+  await c[1].tap('folleries'); await c[1].tap('folleries_oui'); await parti(c[1]); await jusqua(async () => (await etatHote(c[0])).pl.some(p => p.g) || (await etatHote(c[0])).pl.length < 4, 5000, 'l’hôte apprend le départ');
+  await c[0].tap('folleries'); await c[0].tap('folleries_oui'); await parti(c[0]); await jusqua(() => c[2].voit('a fermé la partie')); assert.equal(await c[0].js(`localStorage.getItem('supercheries-hote')`), null); return 'accueil et fin seulement; question avant de quitter à plusieurs';
 },
 async versions(url, r) {  // un cell pas à jour : les deux côtés le disent
   const vieux = await site((f, x) => f === 'supercheries.js' ? String(x).replace(/VERSION = '[^']+'/, "VERSION = 'vieille'") : x);

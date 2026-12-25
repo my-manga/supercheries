@@ -6,6 +6,7 @@ const JEU = 'supercheries', T_PREMIER = 45, T_TOUR = 30, T_RETOUR = 15, T_VOTER 
 const LONGUEURS = [4, 7, 10], CATEGORIES = ['a', 'k'], TAILLE = 72, TAILLE_REP = 240;   // enveloppes : toujours la même taille
 const VERSION = '2026-12-25-2';   // à changer à chaque mise en ligne qui touche aux échanges entre cells
 const SITE_PUBLIC = 'https://my-manga.github.io/supercheries/';
+const FOLLERIES = 'https://my-manga.github.io/folleries/';   // la page qui mène à tous les jeux
 
 const lire = (k, max) => { try { const v = JSON.parse(localStorage.getItem(JEU + '-' + k)); return v && (!max || Date.now() - v.ts < max) ? v.v : null; } catch { return null; } };
 const garder = (k, v) => { try { v == null ? localStorage.removeItem(JEU + '-' + k) : localStorage.setItem(JEU + '-' + k, JSON.stringify({ v, ts: Date.now() })); } catch {} };
@@ -61,8 +62,9 @@ let part = false, salle = null, pairs = [], horloge = null, essai = 0, envoye = 
 // ---------- affichage ----------
 let dernier = '', dernierePhase = '';
 function dessiner() {
-  const vue = S.v === 'jeu' ? vueJeu() : S.v === 'tele' ? vueTele(HE) : (VUES[S.v] || VUES.accueil)();
   const phase = S.v + '|' + (S.v === 'jeu' ? cran(J?.hs) : S.v === 'tele' ? cran(HE) : S.v === 'un' ? L.ph + L.i + '.' + L.pos : '');
+  if (S.sur === 'f' && phase !== dernierePhase) S.sur = false;   // la question du retour à Folleries reste pas ouverte d'un écran à l'autre
+  const vue = S.v === 'jeu' ? vueJeu() : S.v === 'tele' ? vueTele(HE) : (VUES[S.v] || VUES.accueil)();
   app.classList.toggle('b-tele', S.v === 'tele');
   if (vue !== dernier) {
     const y = self.scrollY, act = document.activeElement, f = act?.dataset?.a ? [act.dataset.a, act.dataset.i] : null;
@@ -153,7 +155,7 @@ accueil() {
 ${S.err ? `<div class="b-carte">${erreur()}</div>` : ''}
 ${R.surClaude ? `<div class="b-carte"><p>${t('essai_prive')}</p>${SITE_PUBLIC ? `<a class="b-btn" href="${SITE_PUBLIC}" target="_blank" rel="noopener">${t('b_site')}</a>` : ''}</div>` : ''}
 ${rep ? `<div class="b-carte b-reprise"><p>${rep[1]}</p>${btn(rep[0], 'b_reprendre')}</div>` : ''}
-<div class="b-pile">${btn('f_un', 'b_un')}${btn('f_tele', 'b_tele', 'b-pale')}${btn('f_creer', 'b_creer', 'b-pale')}${btn('f_joindre', 'b_joindre', 'b-pale')}</div>
+<div class="b-pile">${btn('f_un', 'b_un')}${btn('f_tele', 'b_tele', 'b-pale')}${btn('f_creer', 'b_creer', 'b-pale')}${btn('f_joindre', 'b_joindre', 'b-pale')}${R.surClaude ? '' : `<a class="b-btn b-clair" href="${FOLLERIES}">${t('b_folleries')}</a>`}</div>
 <details class="b-carte"><summary>${t('comment')}</summary><ol>${D().ui.regles.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p>${t('regles_plus')}</p><p class="b-menu">${t(R.surClaude ? 'prive' : 'relais')}</p></details>
 ${codesLangue.length > 1 ? `<fieldset class="b-long"><legend>${t('langue')}</legend>${codesLangue.map(c => `<button type="button" class="b-btn b-petit ${c === langue ? 'b-sel' : 'b-pale'}" aria-pressed="${c === langue}" data-a="langue" data-i="${esc(c)}">${esc(LANGUES[c].nom)}</button>`).join('')}</fieldset>` : ''}
 ${options.quitter ? btn('sortir', 'quitter', 'b-clair') : ''}`;
@@ -179,14 +181,17 @@ un() {
   case 'devoile': return `${tete}${vueDevoile(s)}${btn('un_suite', L.st && !L.d.demasque ? 'b_points' : 'b_suivant')}`;
   case 'chance': return `${tete}${etiquette(s)}<h2 class="b-h2">${t('un_chance', { nom: L.pl[L.im].n })}</h2>${formChance(s)}${feuille(enOrdre(s), { fini: 1 })}`;
   case 'points': return `${tete}${vuePoints(s)}${btn('un_mot', L.i + 1 < L.mots.length ? 'b_suivant_mot' : 'b_gagnant')}`;
-  case 'fin': return `${vueFin(s)}<div class="b-pile">${btn('un_encore', 'b_rejouer')}${btn('un_quitter', 'menu', 'b-pale')}</div>`;
+  case 'fin': return `${vueFin(s)}<div class="b-pile">${btn('un_encore', 'b_rejouer')}${btn('un_quitter', 'menu', 'b-pale')}${versFolleries()}</div>`;
   }
 }
 };
 const formulaire = () => `<form id="f-rep" class="b-carte"><label for="n-rep">${t('ton_indice')}</label><input id="n-rep" maxlength="${M.MAX_INDICE}" autocomplete="off" autocapitalize="none" enterkeyhint="send" placeholder="${t('indice_ph')}" data-foyer>${erreur()}<button class="b-btn">${t('b_envoyer')}</button></form>`;
 const formChance = s => `<form id="f-chance" class="b-carte"><h2>${t('chance_titre')}</h2><p>${t('chance_texte', { n: M.TROUVE * s.m })}</p><label for="n-rep">${t('chance_champ')}</label><input id="n-rep" maxlength="${M.MAX_INDICE + 6}" autocomplete="off" autocapitalize="none" enterkeyhint="send" data-foyer>${erreur()}<button class="b-btn">${t('b_deviner')}</button></form>`;
 const listeVotes = (s, moi, vote) => `<div class="b-suspects">${enOrdre(s).filter(p => p.i !== moi).map(p => `<button type="button" class="b-suspect ${p.i === vote ? 'b-sel' : ''}" aria-pressed="${p.i === vote}" data-a="voter" data-i="${p.i}"><span>${esc(p.n)}</span>${p.h ? `<b>${esc(p.h)}</b>` : `<i>${t('rien_dit')}</i>`}</button>`).join('')}</div>`;
-const confirmation = () => S.sur ? `<div class="b-carte b-sur" role="alertdialog"><p>${t(H ? 'sur_h' : 'sur_j')}</p><div class="b-duo">${btn('quitter', 'b_oui')}${btn('pas_sur', 'b_non', 'b-pale')}</div></div>` : '';
+const question = oui => `<div class="b-carte b-sur" role="alertdialog"><p>${t(H ? 'sur_h' : 'sur_j')}</p><div class="b-duo">${btn(oui, 'b_oui')}${btn('pas_sur', 'b_non', 'b-pale')}</div></div>`;
+const confirmation = () => S.sur && S.sur !== 'f' ? question('quitter') : '';
+// À la fin d'une partie. Sur plusieurs cells, la question se pose à la place du bouton : l'hôte qui s'en va ferme la partie de tout le monde.
+const versFolleries = () => R.surClaude ? '' : S.sur === 'f' ? question('folleries_oui') : btn('folleries', 'b_folleries', 'b-clair');
 const autreVersion = () => { const l = H.pl.filter(p => p.ov && !p.g).map(p => p.n); return l.length ? `<div class="b-carte b-sur"><p>${t('version_h', { n: l.length, noms: noms(l) })}</p></div>` : ''; };
 const message = (a, b, v, boutons = '') => `<section class="b-carte"><h2>${t(a, v)}</h2><p>${t(b, v)}</p>${boutons}</section>`;
 const passer = k => `<div class="b-hote">${btn('h_passer', k, 'b-petit b-clair')}</div>`;
@@ -230,7 +235,7 @@ function vueJeu() {
   case 'devoile': return tete + vueDevoile(s) + (H ? passer('b_passer') : '');
   case 'chance': return `${tete}${etiquette(s)}${minuterie()}${s.im === moi.i ? (reponses(s).c ? message('envoye', 'chance_titre') : formChance(s)) : message('chance_de', 'chance_autres', { nom: nomDe(s, s.im) })}${feuille(enOrdre(s), { moi: moi.i, fini: 1 })}${H ? passer('b_passer') : ''}`;
   case 'points': return tete + manque(s) + vuePoints(s, k) + (H ? suivantHote(s) : '');
-  case 'fin': return tete + vueFin(s, k) + (H ? `<div class="b-pile">${btn('h_encore', 'b_rejouer')}</div>` : `<p class="b-dit">${t('attente_rejouer')}</p>`);
+  case 'fin': return tete + vueFin(s, k) + (H ? `<div class="b-pile">${btn('h_encore', 'b_rejouer')}${versFolleries()}</div>` : `<p class="b-dit">${t('attente_rejouer')}</p><div class="b-pile">${versFolleries()}</div>`);
   }
   return tete;
 }
@@ -254,7 +259,7 @@ function vueTele(s) {
   case 'devoile': return tete + vueDevoile(s) + passer('b_passer');
   case 'chance': return `${tete}${etiquette(s)}${minuterie()}${message('chance_de', 'chance_autres', { nom: nomDe(s, s.im) })}${feuille(enOrdre(s), { fini: 1 })}${passer('b_passer')}`;
   case 'points': return tete + manque(s) + vuePoints(s) + suivantHote(s);
-  case 'fin': return `${tete}${vueFin(s)}<div class="b-pile">${btn('h_encore', 'b_rejouer')}</div>`;
+  case 'fin': return `${tete}${vueFin(s)}<div class="b-pile">${btn('h_encore', 'b_rejouer')}${versFolleries()}</div>`;
   }
   return tete;
 }
@@ -515,6 +520,8 @@ const GESTES = {
   reprise_u() { L = lire('un', REPRISE); if (!L) return aller('accueil'); C.charger(); actif('u'); montrerUn(L.ph === 'indice' || L.ph === 'vote' ? 'passe' : L.ph); eveil(); },
   sur() { S.sur = true; dessiner(); }, pas_sur() { S.sur = false; dessiner(); },
   quitter() { if (S.v === 'un') return GESTES.un_quitter(); fermer(); aller('accueil'); },
+  folleries() { if (S.v === 'un') return GESTES.folleries_oui(); S.sur = 'f'; dessiner(); },
+  folleries_oui() { const d = salle ? 500 : 0; GESTES.quitter(); setTimeout(() => location.assign(FOLLERIES), d); },   // le temps que les autres cells apprennent le départ
   async recharger() {   // le navigateur peut garder 10 minutes les vieux fichiers : on les redemande avant de recharger
     part = true; const f = [...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(e => e.src || e.href).filter(u => u.startsWith(location.origin));
     try { await Promise.all([location.pathname, ...f].map(u => fetch(u, { cache: 'reload' }))); } catch {} location.reload();

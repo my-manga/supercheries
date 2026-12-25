@@ -23,6 +23,7 @@ Limite connue : l'appareil qui tient la partie garde le mot et le rôle dans sa 
 
 - `langues/fr-CA.js` : tous les textes et la banque de mots. Autre langue : copier, traduire, changer la clé, ajouter une ligne `<script>`.
 - `js/moteur.js` : règles, sans affichage. `js/supercheries.js` : écrans et déroulement, `Supercheries.monter(element, { langue, quitter })`. `VERSION` est à changer quand les échanges entre cells changent.
+- « Retour à Folleries » : à l'accueil et à la fin d'une partie seulement (`FOLLERIES` dans le code du jeu, texte `b_folleries`). À plusieurs cells, il demande « Quitter la partie? » avant, parce que l'hôte qui s'en va la ferme pour tout le monde. Caché sur une page Claude.
 - `js/reseau.js`, `js/orthographe.js`, `lib/fr-mots-v1.txt`, `lib/mots-blagues-v1.txt` : copies exactes de Niaiseries.
 - `js/correction.js` : copie de Niaiseries, plus prudente (une seule faute par mot; un mot ambigu sans accents, comme « peche », est laissé tel quel).
 - `lib/` : MQTT.js 5.17.0 (MIT), qrcode-generator 1.4.4 (MIT), TweetNaCl 1.0.3 (domaine public), liste de mots CC BY-SA 4.0 (voir la licence à côté).
