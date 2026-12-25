@@ -12,11 +12,11 @@ const cle = p => { let h = 5381; for (const c of p) h = (h * 33 ^ c.codePointAt(
 // La banque : { a, b, k } en texte, un mot par virgule, ses synonymes après « = ». a : entre adultes; b : les deux; k : P'tits tannants.
 const lireMots = banque => Object.entries(banque).flatMap(([c, s]) => s.split(',').map(x => x.trim()).filter(Boolean).map(x => { const [m, ...a] = x.split('=').map(y => y.trim()); return { m, a, c }; }));
 const deCategorie = (mots, cat) => mots.filter(x => x.c === 'b' || x.c === cat);
+// Les jamais vues d'abord, au hasard; ensuite celles qui sont sorties il y a le plus longtemps.
 function piger(mots, n, vues = [], r = Math.random) {
-  let libres = mots.filter(x => !vues.includes(cle(x.m))), gardees = vues;
-  if (libres.length < n) { libres = mots; const ici = new Set(mots.map(x => cle(x.m))); gardees = vues.filter(k => !ici.has(k)); }
-  const pigees = melanger(libres, r).slice(0, n);
-  return { pigees, vues: gardees.concat(pigees.map(x => cle(x.m))) };
+  const rang = new Map(vues.map((k, i) => [k, i])), age = x => rang.get(cle(x.m)) ?? -1;
+  const pigees = melanger(melanger(mots, r).sort((a, b) => age(a) - age(b)).slice(0, n), r), prises = new Set(pigees.map(x => cle(x.m)));
+  return { pigees, vues: vues.filter(k => !prises.has(k)).concat([...prises]) };
 }
 
 // Au hasard, mais ceux qui l'ont moins été ont plus de chances. Jamais exclu : sinon, vers la fin, la gang devinerait par élimination.

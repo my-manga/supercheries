@@ -134,7 +134,7 @@ const retour = () => btn('accueil', 'menu', 'b-petit b-clair');
 const erreur = () => S.err ? `<p class="b-err" role="alert">${t(S.err)}</p>` : '';
 const hero = (a, b = '') => `<div class="b-hero">${LOUP(brut('mascotte'))}${a}${b}</div>`;
 const puces = pl => `<ul class="b-puces">${pl.map(p => `<li class="${p.g ? 'b-absent' : ''}">${esc(p.n)}</li>`).join('')}</ul>`;
-const etiquette = s => `<p class="b-etiq"><span>${t('mot_sur', { i: s.qn, n: s.tot })}</span><b class="b-m${s.m}">${t(s.m === 3 ? 'finale' : 'mult', { n: s.m })}</b></p>`;
+const etiquette = s => `<p class="b-etiq"><span>${t('mot_sur', { i: s.qn, n: s.tot })}</span><b class="b-m${+s.m || 1}">${t(s.m === 3 ? 'finale' : 'mult', { n: s.m })}</b></p>`;
 const minuterie = () => `<div class="b-minut"><div class="b-barre"><i id="n-barre"></i></div><span data-l="t"></span></div>`;
 const choixLongueur = (a, v) => `<fieldset class="b-long"><legend>${t('longueur')}</legend>${LONGUEURS.map(n => `<button type="button" class="b-btn b-petit ${v === n ? 'b-sel' : 'b-pale'}" aria-pressed="${v === n}" data-a="${a}" data-i="${n}">${t('mots_n', { n })}</button>`).join('')}</fieldset>`;
 const choixCategorie = (a, v = 'a') => `<fieldset class="b-long"><legend>${t('categorie')}</legend>${CATEGORIES.map(c => `<button type="button" class="b-btn b-petit ${v === c ? 'b-sel' : 'b-pale'}" aria-pressed="${v === c}" data-a="${a}" data-i="${c}">${t('cat_' + c)}</button>`).join('')}<p>${t('cat_' + v + '_texte')}</p></fieldset>`;
@@ -217,7 +217,7 @@ un() {
 };
 const formulaire = () => `<form id="f-rep" class="b-carte"><label for="n-rep">${t('ton_indice')}</label><input id="n-rep" maxlength="${M.MAX_INDICE}" autocomplete="off" autocapitalize="none" enterkeyhint="send" placeholder="${t('indice_ph')}" data-foyer>${erreur()}<button class="b-btn">${t('b_envoyer')}</button></form>`;
 const formChance = s => `<form id="f-chance" class="b-carte"><h2>${t('chance_titre')}</h2><p>${t('chance_texte', { n: M.TROUVE * s.m })}</p><label for="n-rep">${t('chance_champ')}</label><input id="n-rep" maxlength="${M.MAX_INDICE + 6}" autocomplete="off" autocapitalize="none" enterkeyhint="send" data-foyer>${erreur()}<button class="b-btn">${t('b_deviner')}</button></form>`;
-const listeVotes = (s, moi, vote) => `<div class="b-suspects">${enOrdre(s).filter(p => p.i !== moi).map(p => `<button type="button" class="b-suspect ${p.i === vote ? 'b-sel' : ''}" aria-pressed="${p.i === vote}" data-a="voter" data-i="${p.i}"><span>${esc(p.n)}</span>${p.h ? `<b>${esc(p.h)}</b>` : `<i>${t('rien_dit')}</i>`}</button>`).join('')}</div>`;
+const listeVotes = (s, moi, vote) => `<div class="b-suspects">${enOrdre(s).filter(p => p.i !== moi).map(p => `<button type="button" class="b-suspect ${p.i === vote ? 'b-sel' : ''}" aria-pressed="${p.i === vote}" data-a="voter" data-i="${esc(p.i)}"><span>${esc(p.n)}</span>${p.h ? `<b>${esc(p.h)}</b>` : `<i>${t('rien_dit')}</i>`}</button>`).join('')}</div>`;
 const question = oui => `<div class="b-carte b-sur" role="alertdialog"><p>${t(H ? 'sur_h' : 'sur_j')}</p><div class="b-duo">${btn(oui, 'b_oui')}${btn('pas_sur', 'b_non', 'b-pale')}</div>${oui === 'quitter' && enCours() ? jeux() : ''}</div>`;
 const confirmation = () => S.sur === true ? question('quitter') : S.sur === 'c' && enCours() ? jeux() : '';
 // À la fin d'une partie. Sur plusieurs cells, la question se pose à la place du bouton : l'hôte qui s'en va ferme la partie de tout le monde.

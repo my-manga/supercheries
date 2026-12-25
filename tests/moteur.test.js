@@ -33,7 +33,7 @@ for (const [tot, m] of [[4, '1123'], [7, '1112223'], [10, '1111122223']]) assert
 (async () => {
   global.Orthographe = (0, eval)(fs.readFileSync(R + 'js/orthographe.js', 'utf8').replace('const Orthographe=', 'globalThis.Orthographe=') + ';globalThis.Orthographe'); require('../js/correction.js'); const c = (x, g) => FolleriesCorrection.corriger(x, g); assert.equal(c('un elephant'), 'un elephant', 'sans dictionnaire');
   global.fetch = async f => ({ ok: true, text: async () => fs.readFileSync(R + f, 'utf8') }); assert(await FolleriesCorrection.charger());
-  for (const [a, b] of [['noel', 'noël'], ['elephant', 'éléphant'], ['girafle', 'girafe'], ['patatte', 'patate'], ['saucise', 'saucisse'], ['les chat', 'les chats']]) assert.equal(c(a), b);
+  for (const [a, b] of [['noel', 'noël'], ['elephant', 'éléphant'], ['girafle', 'girafe'], ['patatte', 'patate'], ['saucise', 'saucisse'], ['les chat', 'les chats'], ['je les mange', 'je les mange'], ['ma sœur les aime', 'ma sœur les aime']]) assert.equal(c(a), b);
   for (const x of ['peche', 'cote', 'pate', 'routine', 'zamboni', 'gretzky', 'ouananiche', 'cretons', 'pogo', 'frette', 'bobette', 'tabarnouche', 'mononcle', 'matane', 'ricardo']) assert.equal(c(x), x);
   for (const x of W) for (const y of [x.m, ...x.a]) { assert.equal(c(y), y, 'mot de la banque changé'); assert(M.interdit(c(y.normalize('NFD').replace(/[\u0300-\u036f]/g, '')), x), y); }
   assert.equal(c('girafle', ['Girafle']), 'girafle', 'nom de la gang'); console.log('moteur : OK,', W.length, 'mots (' + A.length, 'adultes,', K.length, 'enfants)');
