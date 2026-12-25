@@ -1,9 +1,11 @@
 /* Look de Supercheries : vert louche, loup déguisé en mouton et rose de collier. Les indices sont écrits sur une feuille lignée. Tout est sous .sup. */
 :root{color-scheme:light dark}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-.sup{--fond:light-dark(#b7d435,#22300f);--encre:light-dark(#1b1220,#eff8d3);--papier:light-dark(#fffef4,#33441b);--texte:light-dark(#1b1220,#f6fbe6);--doux:light-dark(#5b5361,#c5d4a0);--ligne:light-dark(#d5dcb8,#566b33);
---noir:#1b1220;--rose:#ff5c9a;--bouton:light-dark(#1b1220,#eff8d3);--surbouton:light-dark(#fffef4,#1b1220);--creux:light-dark(#98b51d,#152007);--err:light-dark(#a8123f,#ffb3cb);--titre:Caprasimo,"Cooper Black",Georgia,serif;
+.sup{--champ:#f0f4da;--fond:#b7d435;--encre:#1b1220;--papier:#fffef4;--texte:#1b1220;--doux:#5b5361;--ligne:#d5dcb8;
+--noir:#1b1220;--rose:#ff5c9a;--bouton:#1b1220;--surbouton:#fffef4;--creux:#98b51d;--err:#a8123f;--titre:Caprasimo,"Cooper Black",Georgia,serif;
 min-height:100vh;min-height:100dvh;box-sizing:border-box;background:var(--fond);color:var(--encre);font:500 17px/1.45 Cabin,system-ui,sans-serif;padding:14px max(16px,calc(50vw - 270px)) 40px;overflow-x:clip}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sup{--champ:#1d290c;--fond:#22300f;--encre:#eff8d3;--papier:#33441b;--texte:#f6fbe6;--doux:#c5d4a0;--ligne:#566b33;--bouton:#eff8d3;--surbouton:#1b1220;--creux:#152007;--err:#ffb3cb}}
+:root[data-theme=dark] .sup{--champ:#1d290c;--fond:#22300f;--encre:#eff8d3;--papier:#33441b;--texte:#f6fbe6;--doux:#c5d4a0;--ligne:#566b33;--bouton:#eff8d3;--surbouton:#1b1220;--creux:#152007;--err:#ffb3cb}
 .sup *{box-sizing:border-box;min-width:0}
 .sup :is(h1,h2,p,ul,ol){margin:0;padding:0}
 .sup :is(h1,h2),.b-marque,.b-geant,.b-rang{font-family:var(--titre);font-weight:400;line-height:1.08}
@@ -34,7 +36,7 @@ min-height:100vh;min-height:100dvh;box-sizing:border-box;background:var(--fond);
 .b-petit{width:auto;min-height:44px;padding:8px 16px;font-size:16px;border-radius:22px}
 .sup :focus-visible{outline:4px solid var(--rose);outline-offset:2px}
 .sup :is(label,legend){display:block;font-weight:700;margin:14px 0 6px;padding:0}
-.sup input{display:block;width:100%;min-height:54px;padding:10px 14px;border:0;border-bottom:4px solid var(--encre);border-radius:8px 8px 0 0;background:light-dark(#f0f4da,#1d290c);color:var(--texte);font:700 20px/1.35 Cabin,system-ui,sans-serif}
+.sup input{display:block;width:100%;min-height:54px;padding:10px 14px;border:0;border-bottom:4px solid var(--encre);border-radius:8px 8px 0 0;background:var(--champ);color:var(--texte);font:700 20px/1.35 Cabin,system-ui,sans-serif}
 .sup .b-code{text-transform:uppercase;letter-spacing:2px}
 .sup ::placeholder{color:var(--doux);font-weight:500;opacity:1}
 .b-err{color:var(--err);font-weight:700;margin-top:10px!important}
@@ -112,3 +114,6 @@ button.b-billet{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.b-demasque{animation:none}.b-barre i{transition:none}}
 /* Changer de jeu */
 .b-jeux .b-btn small{display:block;margin-top:3px;font-weight:700;font-size:14px;opacity:.85}
+/* l'en-tête : le nom du jeu et le bouton gardent leur place, c'est le nom du joueur qui se coupe */
+.b-marque,.b-haut .b-btn{flex:none}
+.sup [aria-busy=true]{opacity:.6}

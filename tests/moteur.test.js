@@ -17,6 +17,7 @@ for (const [m, i] of [['tourtière', 'Tourtières'], ['tourtière', 'tourtiere']
 for (const [m, i] of [['poutine', 'routine'], ['déneigeuse', 'neige'], ['château', 'chat'], ['patins', 'pain'], ['ex', 'exemple'], ['tourtière', 'Noël'], ['nid-de-poule', 'route'], ['café', 'matin']]) assert(!M.interdit(i, le(m)), m + ' / ' + i);
 // dernière chance
 for (const [m, e] of [['tourtière', 'une tourtiere'], ['tourtière', 'C’est la tourtière!'], ['balayeuse', 'aspirateur'], ['cabane à sucre', 'la cabane a sucre'], ['hockey', 'hokey'], ['mot de passe', 'le mot de passe'], ['ex', 'un ex']]) assert(M.trouve(e, le(m)), m + ' / ' + e);
+{ const vrai = new Set(['chapeau', 'balcon', 'chateau']), c = w => vrai.has(w); assert(!M.trouve('chapeau', { m: 'château' }, c), 'chapeau est pas château'); assert(!M.trouve('un balcon', { m: 'bacon' }, c)); assert(M.trouve('chatau', { m: 'château' }, c), 'une faute de frappe est pardonnée'); assert(M.trouve('Chateau', { m: 'château' }, c)); }
 for (const [m, e] of [['tourtière', 'la dinde'], ['cabane à sucre', 'sucre'], ['poutine', 'routine'], ['tourtière', 'dinde tourtière jambon'], ['tourtière', '']]) assert(!M.trouve(e, le(m)), m + ' / ' + e);
 // votes et points
 const ids = ['a', 'b', 'c', 'd']; let d = M.depouiller({ a: 'd', b: 'd', c: 'a', d: 'a' }, 'd'); assert(!d.demasque, 'égalité'); assert.deepEqual(M.pointer(d, 'd', ids, false, 1), { a: 1000, b: 1000, c: 0, d: 500 });

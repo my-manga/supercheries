@@ -47,5 +47,6 @@ function corriger(texte, noms = []) {
     return texte.replace(MOT, m => { const n = neuf[i++]; return n && n !== m && !gang.has(nu(m)) && prudent(m, n) ? n : m; });
   } catch { return texte; }
 }
-self.FolleriesCorrection = { charger, corriger };
+const connu = m => { try { return Orthographe.pret() && Orthographe.connu(m); } catch { return false; } };
+self.FolleriesCorrection = { charger, corriger, connu };
 })();

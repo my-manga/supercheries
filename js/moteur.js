@@ -54,11 +54,12 @@ function interdit(indice, { m, a = [] }) {
     i === j && (J.length === 1 || j.length > 3) || j.length > 4 && i.includes(j) || i.length > 4 && j.startsWith(i) && j.length - i.length < 3 || j.length > 5 && i[0] === j[0] && dist(i, j) < 2)));
 }
 // La dernière chance pardonne les accents, l'article, le pluriel et une faute de frappe.
-function trouve(essai, { m, a = [] }) {
-  const E = jetons(essai); if (!E.length) return false;
+// Mais « chapeau » est pas « château » avec une faute : un vrai mot du dictionnaire est un autre mot.
+function trouve(essai, { m, a = [] }, connu = () => false) {
+  const E = jetons(essai); if (!E.length) return false; const vrai = (String(essai).toLowerCase().match(/[\p{L}]+/gu) || []).filter(x => x.length > 3).every(connu);
   return [m, ...a].some(cible => {
     const J = jetons(cible), e = E.join(' '), c = J.join(' '); if (colle(essai) === colle(cible) || e === c) return true;
-    if (c.length > 4 && e[0] === c[0] && dist(e, c) <= (c.length > 8 ? 2 : 1)) return true;
+    if (!vrai && c.length > 4 && e[0] === c[0] && dist(e, c) <= (c.length > 8 ? 2 : 1)) return true;
     return J.every(j => E.includes(j)) && E.length <= J.length + 1;
   });
 }

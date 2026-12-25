@@ -13,6 +13,8 @@ const garder = (k, v) => { try { v == null ? localStorage.removeItem(JEU + '-' +
 const actif = v => { try { if (v === undefined) return sessionStorage.getItem(JEU + '-actif'); v ? sessionStorage.setItem(JEU + '-actif', v) : sessionStorage.removeItem(JEU + '-actif'); } catch { return null; } };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rid = () => Math.random().toString(36).slice(2, 10);
+const cleNom = n => M.norm(n) || String(n ?? '').trim();   // un nom fait seulement d'émojis est un vrai nom
+const netCode = s => String(s ?? '').normalize('NFD').toUpperCase().replace(/[^A-Z0-9]/g, '');   // « Étable 63 » : l'accent part, la lettre reste
 
 const LOUP = titre => `<svg class="b-loup" viewBox="4 0 292 246" role="img" aria-label="${esc(titre)}">
 <g stroke="#1b1220" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
@@ -45,14 +47,14 @@ let S = { v: 'accueil' };        // écran courant et formulaires
 let H = null, HE = null;         // partie tenue par cet appareil, et ce qu'elle montre à tous
 let J = null;                    // ce joueur
 let L = null;                    // partie sur un seul cell
-let part = false, salle = null, pairs = [], horloge = null, essai = 0, envoye = '', reprisA = 0;
+let part = false, neufA = 0, salle = null, pairs = [], horloge = null, essai = 0, envoye = '', reprisA = 0;
 
 // ---------- groupe commun : la gang passe d'un jeu à l'autre (js/groupe.js, protocole dans la page Folleries) ----------
 const G = R.surClaude || options.quitter ? null : self.FolleriesGroupe;
 const gt = (k, v) => esc(G.t(langue, k, v));
 let lien = null;   // le canal de la gang, sur les mêmes liens que la partie
 const enCours = () => H ? !['salon', 'fin'].includes(H.ph) : !!L && S.v === 'un' && L.ph !== 'fin';
-const nGang = () => H ? H.pl.filter(p => !p.g).length : S.v === 'noms' ? S.gang.filter(M.norm).length : L ? L.pl.length : 0;
+const nGang = () => H ? H.pl.filter(p => !p.g).length : S.v === 'noms' ? S.gang.filter(cleNom).length : L ? L.pl.length : 0;
 const jeux = () => !G || !(H || L || S.v === 'noms') ? '' : G.choix({ jeu: JEU, langue, P: 'b-', n: nGang(), ouvert: S.sur === 'c', un: !H });
 const enChemin = s => G && s.er?.length ? `<p class="b-dit">${gt('en_route', { noms: noms(s.er), nb: s.er.length })}</p>` : '';
 // Ce que l'hôte ajoute à ce qu'il diffuse : le numéro du groupe, et ceux qui sont pas encore arrivés du jeu d'avant.
@@ -65,8 +67,8 @@ function changerJeu(id) {   // id null : l'hôte passe par la page Folleries pou
   if (S.v === 'noms') S.gang = lireGang();
   const vers = { jeu: id, cat: H ? H.cat : L ? L.cat : S.cat || 'a' };
   if (!H) {
-    G.deposer({ ...vers, role: 'u', gang: L ? L.pl.map(p => p.n) : S.gang.map(n => n.trim()).filter(M.norm) });
-    L = null; garder('un', null); actif(''); return G.aller(id || 'folleries');
+    G.deposer({ ...vers, role: 'u', gang: L ? L.pl.map(p => p.n) : S.gang.map(n => n.trim()).filter(Boolean) });
+    L = null; garder('un', null); actif(''); aller('change', { va: 'va_hote' }); setTimeout(() => G.aller(id || 'folleries'), 80); return;
   }
   const n = H.gr.n + 1, moi = H.moi;
   G.deposer({ ...vers, role: H.tele ? 't' : 'h', c: H.c, n: moi?.n, k: moi?.k, pl: H.pl.filter(p => !p.g && p.k !== moi?.k).map(p => ({ k: p.k, n: p.n })), gr: { id: H.gr.id, n } });
@@ -88,10 +90,11 @@ function demarrerSuite(s) {
 const vueChange = va => `${hero(`<h2>${gt(va)}</h2>`, `<p>${gt(va + '2')}</p>`)}`;
 
 // ---------- affichage ----------
-let dernier = '', dernierePhase = '';
+let dernier = '', dernierePhase = '', ecran = '';
 function dessiner() {
   const phase = S.v + '|' + (S.v === 'jeu' ? cran(J?.hs) : S.v === 'tele' ? cran(HE) : S.v === 'un' ? L.ph + L.i + '.' + L.pos : '');
   if ((S.sur === 'f' || S.sur === 'c' && !enCours()) && phase !== dernierePhase) S.sur = false;   // la question du retour à Folleries reste pas ouverte d'un écran à l'autre
+  const ici = phase + (S.v === 'jeu' ? J?.hs?.tour || '' : S.v === 'tele' ? HE.tour || '' : ''); if (ici !== ecran) { ecran = ici; neufA = Date.now(); }
   const vue = S.v === 'jeu' ? vueJeu() : S.v === 'tele' ? vueTele(HE) : (VUES[S.v] || VUES.accueil)();
   app.classList.toggle('b-tele', S.v === 'tele');
   if (vue !== dernier) {
@@ -119,7 +122,16 @@ function direct(s) {   // ce qui bouge chaque seconde, sans redessiner
   mettre('votes', brut('votes_faits', { n: faits, total: la.length }));
   const b = app.querySelector('#n-barre'); if (b) b.style.width = Math.min(100, 100 * s.t / (s.tm || 1)) + '%';
 }
-const aller = (v, plus) => { Object.assign(S, { err: '', sur: false }, plus); S.v = v; dernierePhase = ''; dessiner(); };
+// Le bouton Retour du cell : d'un formulaire, il ramène au menu; en partie, il pose la question au lieu de sortir du jeu.
+const dedans = () => !['accueil', 'change'].includes(S.v);
+function garderRetour() { if (options.quitter || R.surClaude) return; try { if (dedans()) { if (!history.state?.fol) history.pushState({ fol: 1 }, ''); } else if (history.state?.fol) history.back(); } catch {} }
+self.addEventListener('popstate', () => {
+  if (!dedans() || options.quitter || R.surClaude) return;
+  if (['creer', 'joindre', 'noms', 'attente'].includes(S.v)) return GESTES.accueil();
+  if (!J?.hs && !H && !L) return GESTES.quitter();
+  S.sur = S.sur ? false : true; garderRetour(); dessiner(); if (S.sur) self.scrollTo?.(0, 0);
+});
+const aller = (v, plus) => { Object.assign(S, { err: '', sur: false }, plus); S.v = v; dernierePhase = ''; garderRetour(); dessiner(); };
 function dessinerQR(el) {
   try {
     const g = self.qrcode(0, 'M'); g.addData(lienPartie()); g.make(); el.innerHTML = g.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
@@ -160,7 +172,7 @@ const rangs = pl => { const l = pl.slice().sort((a, b) => b.s - a.s); return l.m
 const tableau = (pl, k, fin) => `<ol class="b-tableau">${rangs(pl).map(p => `<li class="${p.k && p.k === k ? 'b-moi' : ''} ${fin && p.rang === 1 ? 'b-premier' : ''}"><span class="b-rang">${p.rang}</span><span class="b-nom">${esc(p.n)}</span>${p.d ? `<b class="b-pts">+${nb(p.d)}</b>` : ''}<span class="b-tot">${nb(p.s)}</span></li>`).join('')}</ol>`;
 const monRang = (pl, k) => {
   const p = k && rangs(pl).find(p => p.k === k); if (!p) return `<h2>${t('pointage')}</h2>`;
-  return `<h2>${p.rang === 1 ? t('mene') : t('rang', { n: p.rang })}</h2><p>${p.d ? t('gain', { n: p.d }) : t('gain_0')} ${t('total', { n: p.s })}</p>`;
+  return `<h2>${!p.s ? t('pointage') : p.rang > 1 ? t('rang', { n: p.rang }) : t(rangs(pl).filter(x => x.rang === 1).length > 1 ? 'egal_tete' : 'mene')}</h2><p>${p.d ? t('gain', { n: p.d }) : t('gain_0')} ${t('total', { n: p.s })}</p>`;
 };
 const vuePoints = (s, k) => {
   const nom = nomDe(s, s.im), dit = [t(s.tr_ ? 'roule_n' : 'roule_0', { nom, n: s.tr_ })];
@@ -178,7 +190,7 @@ ${s.bons?.length ? `<h2 class="b-h2">${t('palmares')}</h2><ol class="b-feuille b
 const VUES = {
 change: () => vueChange(S.va),
 accueil() {
-  const h = lire('hote', REPRISE), j = lire('joueur', REPRISE), u = lire('un', REPRISE);
+  const h = lire('hote', REPRISE), j = lire('joueur', REPRISE), u0 = lire('un', REPRISE), u = u0?.ph === 'fin' ? null : u0;
   const ap = G?.voir(), rep = ap ? null : h ? ['reprise_h', t('reprendre_h', { code: h.H.c })] : j ? ['reprise_j', t('reprendre_j', { code: j.code })] : u ? ['reprise_u', t('reprendre_u')] : null;
   return `${hero(`<h1>${t('titre')}</h1>`, `<p>${t('accroche')}</p>`)}
 ${S.err ? `<div class="b-carte">${erreur()}</div>` : ''}
@@ -223,6 +235,7 @@ const confirmation = () => S.sur === true ? question('quitter') : S.sur === 'c' 
 // À la fin d'une partie. Sur plusieurs cells, la question se pose à la place du bouton : l'hôte qui s'en va ferme la partie de tout le monde.
 const versFolleries = () => R.surClaude ? '' : S.sur === 'f' ? question('folleries_oui') : btn('folleries', 'b_folleries', 'b-clair');
 const autreVersion = () => { const l = H.pl.filter(p => p.ov && !p.g).map(p => p.n); return l.length ? `<div class="b-carte b-sur"><p>${t('version_h', { n: l.length, noms: noms(l) })}</p></div>` : ''; };
+const seul = () => H && !['salon', 'fin'].includes(H.ph) && !H.mq && !H.pl.some(p => !p.g && p.k !== H.moi?.k) ? message('manque', 'seul_texte') : '';
 const message = (a, b, v, boutons = '') => `<section class="b-carte"><h2>${t(a, v)}</h2><p>${t(b, v)}</p>${boutons}</section>`;
 const passer = k => `<div class="b-hote">${btn('h_passer', k, 'b-petit b-clair')}</div>`;
 const suivantHote = s => s.mq ? btn('h_finir', 'b_finir', 'b-pale') : btn('h_passer', s.qn < s.tot ? 'b_suivant_mot' : 'b_gagnant');
@@ -242,17 +255,19 @@ const refuse = (s, moi) => { const r = reponses(s); return !!r.a && !moi.h && se
 const monTour = s => { const moi = moiDans(s); return !!moi && !moi.h && !moi.w && (s.tour === moi.i || !!moi.ps); };
 
 function vueJeu() {
-  const s = J.hs, k = J.k; let tete = haut(`<span class="b-moi-puce">${esc(J.nom)}</span>${S.sur ? '' : btn('sur', 'quitter', 'b-petit b-clair')}`) + confirmation();
+  const s = J.hs, k = J.k; if (s?.ph === 'fin') J.fin = s; else if (s && s.ph !== 'ferme' && !s.va) J.fin = null;
+  const reste = J.fin && !H ? vueFin(J.fin, k) : ''; let tete = haut(`<span class="b-moi-puce">${esc(J.nom)}</span>${S.sur ? '' : btn('sur', 'quitter', 'b-petit b-clair')}`) + confirmation();
   if (s && s.ph !== 'ferme' && !H && s.ver !== VERSION) tete += `<div class="b-carte b-sur"><p>${t('version_j')}</p>${btn('recharger', 'b_recharger')}</div>`;
-  if (H) tete += autreVersion();
-  if (s?.va || !s && J.va && Date.now() - J.va < 600000) return haut(retour()) + vueChange('va_joueur');
+  if (H) tete += autreVersion() + seul();
+  if (s?.va || !s && J.va && Date.now() - J.va < 600000) return haut(retour()) + vueChange('va_joueur') + reste;
+  if (!s && reste) return tete + reste + `<p class="b-dit">${t('fin_seule')}</p><div class="b-pile">${versFolleries()}</div>`;
   if (!s) return tete + (J.trouve ? message('hote_parti', 'hote_parti2') : message('introuvable', 'introuvable2', { code: J.code }, `<div class="b-pile">${btn('reessayer', 'b_reessayer')}${btn('autre_code', 'b_autre', 'b-pale')}</div>`));
-  if (s.ph === 'ferme') return haut(retour()) + message('fermee', 'accroche');
+  if (s.ph === 'ferme') return haut(retour()) + message('fermee', reste ? 'fin_seule' : 'accroche') + reste;
   const moi = moiDans(s), refus = s.ref?.[k];
   if (!moi && refus === 'nom') return tete + message('nom_pris', 'nom_pris2', { nom: J.nom }, btn('autre_code', 'b_autre_nom'));
   if (!moi && refus) return tete + message('plein', 'plein2');
   if (!moi) return tete + hero(`<h2>${t('connexion', { code: J.code })}</h2>`);
-  if (moi.w) return tete + hero(`<h2>${t('prochaine')}</h2>`);
+  if (moi.w) return tete + hero(`<h2>${t(s.qn < s.tot ? 'prochaine' : 'prochaine_partie')}</h2>`);
   switch (s.ph) {
   case 'salon': return tete + (H ? salonHote(s) : `${hero(`<h2>${t('salon_attente')}</h2>`, `<p>${t('salon_attente2')}</p><p>${t('categorie')} : <b>${t('cat_' + (s.k || 'a'))}</b></p>`)}${puces(s.pl)}${enChemin(s)}`);
   case 'indices': {
@@ -281,7 +296,7 @@ ${puces(s.pl)}${enChemin(s)}<p class="b-dit">${t('joueurs_n', { n })}. ${manque 
 }
 // L'écran télé : il tient la partie et montre ce que tout le monde a le droit de voir. Jamais le mot ni l’imposteur avant le dévoilement.
 function vueTele(s) {
-  const tete = haut(`<span class="b-moi-puce">${t('code_de', { code: H.c })}</span>${S.sur ? '' : btn('sur', 'quitter', 'b-petit b-clair')}`) + confirmation() + autreVersion();
+  const tete = haut(`<span class="b-moi-puce">${t('code_de', { code: H.c })}</span>${S.sur ? '' : btn('sur', 'quitter', 'b-petit b-clair')}`) + confirmation() + autreVersion() + seul();
   switch (s.ph) {
   case 'salon': return `${tete}<div class="b-deux">${hero(`<h1>${t('titre')}</h1>`)}<div>${salonHote(s)}</div></div>`;
   case 'indices': return `${tete}${etiquette(s)}${minuterie()}<h2 class="b-h2">${t('a_nom', { nom: nomDe(s, s.tour) })}</h2>${feuille(enOrdre(s), { tour: s.tour })}<p class="b-dit">${t('tele_mot')}</p>${passer('b_tour')}`;
@@ -350,7 +365,7 @@ function recevoir() {
   for (const x of vus.values()) {
     let pl = H.pl.find(p => p.k === x.k);
     if (!pl) {
-      const meme = H.pl.find(p => M.norm(p.n) === M.norm(x.n));
+      const meme = H.pl.find(p => cleNom(p.n) === cleNom(x.n));
       if (meme && !meme.g && !meme.c) { H.ref[x.k] = 'nom'; continue; }
       if (meme) { pl = meme; pl.k = x.k; pl.g = pl.c = 0; }
       else {
@@ -363,6 +378,7 @@ function recevoir() {
     if (x.g && H.g && x.g !== H.g) continue;   // réponses d'une autre partie
     ecouter(pl, x.ici ? x.rep : typeof x.x === 'string' && pl.p ? ouvrirRep(pl, x.x) : null);
   }
+  if (H.mq && H.pl.filter(p => !p.g).length >= M.MIN_RONDE) { H.mq = 0; H.t = Math.min(H.t, 3); }   // la gang est revenue : on repart
   if (H.ph === 'indices' && !tourBon()) prochain();
   const la = presents();
   if (H.ph === 'vote' && la.length && la.every(p => H.votes[p.id])) H.t = Math.min(H.t, 3);
@@ -418,7 +434,7 @@ function suite() {
   pousser();
 }
 function compter() {
-  H.devine = H.dep.demasque && M.trouve(H.es, leMot());
+  H.devine = H.dep.demasque && M.trouve(H.es, leMot(), C.connu);
   const d = M.pointer(H.dep, H.im, H.ordre.filter(id => id === H.im || !parId(id)?.g), H.devine, M.multDe(H.qn, H.tot));
   H.pl.forEach(p => { p.d = d[p.id] || 0; p.s += p.d; });
   H.bons.push(bilan(leMot(), parId(H.im)?.n || '?', H.dep, H.devine)); H.ph = 'points'; H.t = H.tm = T_POINTS;
@@ -463,7 +479,7 @@ async function joindre(code, nom, avant) {
   aller('attente', { msg: 'connexion', code });
   J = { code, nom, g: avant?.g, k: avant?.k || rid(), cle: avant?.cle || X.paire(), rep: avant?.rep || {}, brouillon: avant?.brouillon, gr: avant?.gr, hs: null, trouve: false };
   try { const x = await R.joindre(JEU, code, 'joueur'); if (n !== essai) return x.leave(); salle = x; }
-  catch (e) { if (n !== essai) return; J = null; actif(''); return aller('joindre', { err: e?.code === 'module' ? 'e_module' : 'e_joindre' }); }
+  catch (e) { if (n !== essai) return; J = null; actif(''); return aller('joindre', { code, nom, err: e?.code === 'module' ? 'e_module' : 'e_joindre' }); }
   const moi = J; actif('j'); garderJ(); S.voir = false;
   if (G && salle.clients) lien = G.lier(salle.clients, code, 'joueur', { jeu: JEU, gr: () => moi.gr, hote: () => !!moi.hs && moi.hs.ph !== 'ferme', suivre: x => J === moi && suivreGang(x) });
   salle.onPeers(c => {
@@ -479,7 +495,7 @@ async function joindre(code, nom, avant) {
       if (neuve || J.pour !== s.p) { J.pour = s.p; envoyer(); }
     }
     if (h) J.trouve = true; else if (!J.trouve) return;
-    if (S.v === 'attente') S.v = 'jeu';
+    if (S.v === 'attente') { S.v = 'jeu'; garderRetour(); }
     if (S.v === 'jeu') { if (J.hs) suivre(J.hs); dessiner(); if (J.hs) envoiAuto(J.hs); }
   });
   salle.presence({ r: 'j', k: J.k, n: nom, p: J.cle.pub, ver: VERSION, d: Date.now(), g: J.g || null }).catch(() => {});
@@ -532,7 +548,7 @@ function montrerUn(ph) { L.ph = ph; garder('un', L); S.v = 'un'; S.err = S.saisi
 const etatUn = () => ({ qn: L.i + 1, tot: L.mots.length, m: M.multDe(L.i + 1, L.mots.length), pl: L.pl.map((p, i) => ({ i: 'u' + i, n: p.n, s: p.s, d: p.d, h: L.rep[i] })), o: L.ordre.map(i => 'u' + i), bons: L.bons,
   ...(L.d && { st: L.st, vo: Object.fromEntries(Object.entries(L.votes).map(([a, b]) => ['u' + a, 'u' + b])), im: 'u' + L.im, dm: L.d.demasque, eg: !L.d.demasque && maxEgal(L.votes, L.im), mot: L.mots[L.i].m, es: L.es, ok: L.devine, tr_: L.d.trompes.length }) });
 function compterUn() {
-  L.devine = L.d.demasque && M.trouve(L.es, L.mots[L.i]); const d = M.pointer(L.d, L.im, [...L.pl.keys()], L.devine, M.multDe(L.i + 1, L.mots.length));
+  L.devine = L.d.demasque && M.trouve(L.es, L.mots[L.i], C.connu); const d = M.pointer(L.d, L.im, [...L.pl.keys()], L.devine, M.multDe(L.i + 1, L.mots.length));
   L.pl.forEach((p, i) => { p.d = d[i]; p.s += p.d; }); L.bons.push(bilan(L.mots[L.i], L.pl[L.im].n, L.d, L.devine)); montrerUn('points');
 }
 
@@ -561,7 +577,7 @@ const GESTES = {
   quitter() { if (S.v === 'un') return GESTES.un_quitter(); fermer(); aller('accueil'); },
   // L'hôte garde sa gang : elle attend pendant qu'il choisit sur la page Folleries.
   folleries() { if (G?.liste()?.length && (H || S.v === 'un')) return changerJeu(null); if (S.v === 'un') return GESTES.folleries_oui(); S.sur = 'f'; dessiner(); },
-  folleries_oui() { const d = salle ? 500 : 0; GESTES.quitter(); setTimeout(() => location.assign(FOLLERIES), d); },   // le temps que les autres cells apprennent le départ
+  folleries_oui() { const d = salle ? 500 : 0; GESTES.quitter(); setTimeout(() => location.assign(FOLLERIES), d || 80); },   // le temps que les autres cells apprennent le départ
   async recharger() {   // le navigateur peut garder 10 minutes les vieux fichiers : on les redemande avant de recharger
     part = true; const f = [...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(e => e.src || e.href).filter(u => u.startsWith(location.origin));
     try { await Promise.all([location.pathname, ...f].map(u => fetch(u, { cache: 'reload' }))); } catch {} location.reload();
@@ -590,21 +606,22 @@ const GESTES = {
   un_encore() { commencerUn(L.pl.map(p => p.n), L.mots.length, L.cat, L.fois); },
   un_quitter() { L = null; garder('un', null); actif(''); aller('accueil'); }
 };
-app.addEventListener('click', e => { if (H || J || L) eveil(); const b = e.target.closest('[data-a]'); if (b && !b.disabled) GESTES[b.dataset.a]?.(+b.dataset.i, b.dataset.i); });
-app.addEventListener('input', e => { if (e.target.id === 'n-rep' && S.v === 'jeu' && J?.hs) { J.brouillon = { r: J.hs.r + J.hs.ph, t: e.target.value }; garderJ(); } });
+const doigt = e => e.isTrusted || self.FOLLERIES_DOIGT;
+app.addEventListener('click', e => { if (H || J || L) eveil(); const b = e.target.closest('[data-a]'); if (b && doigt(e) && Date.now() - neufA < 350) return; if (b && !b.disabled) GESTES[b.dataset.a]?.(+b.dataset.i, b.dataset.i); });
+app.addEventListener('input', e => { if (e.target.id === 'n-rep' && S.v === 'un') S.saisie = e.target.value; if (e.target.id === 'n-rep' && S.v === 'jeu' && J?.hs) { J.brouillon = { r: J.hs.r + J.hs.ph, t: e.target.value }; garderJ(); } });
 app.addEventListener('submit', e => {
   e.preventDefault();
   const v = id => (app.querySelector(id)?.value || '').trim(), rate = k => { S.err = k; dessiner(); };
-  if (e.target.id === 'f-creer') { S.nom = v('#n-nom'); if (!M.norm(S.nom)) return rate('e_nom'); garder('nom', S.nom); ouvrir(S.nom); }
+  if (e.target.id === 'f-creer') { S.nom = v('#n-nom'); if (!cleNom(S.nom)) return rate('e_nom'); garder('nom', S.nom); ouvrir(S.nom); }
   if (e.target.id === 'f-joindre') {
-    S.code = v('#n-code').toUpperCase().replace(/[^A-Z0-9]/g, ''); S.nom = v('#n-nom');
-    if (!S.code) return rate('e_code'); if (!M.norm(S.nom)) return rate('e_nom');
+    S.code = netCode(v('#n-code')); S.nom = v('#n-nom');
+    if (!S.code) return rate('e_code'); if (!cleNom(S.nom)) return rate('e_nom');
     garder('nom', S.nom); const x = lire('joueur', REPRISE);
     joindre(S.code, S.nom, x && x.code === S.code && x.nom === S.nom ? x : null);
   }
   if (e.target.id === 'f-noms') {
-    S.gang = lireGang(); const g = S.gang.map(n => n.trim()).filter(M.norm);
-    if (g.length < M.MIN_JOUEURS) return rate('e_quatre'); if (new Set(g.map(M.norm)).size < g.length) return rate('e_double');
+    S.gang = lireGang(); const g = S.gang.map(n => n.trim()).filter(Boolean);
+    if (g.length < M.MIN_JOUEURS) return rate('e_quatre'); if (new Set(g.map(cleNom)).size < g.length) return rate('e_double');
     garder('gang', g); commencerUn(g, S.long || 4, S.cat);
   }
   if (e.target.id === 'f-rep') {
@@ -634,7 +651,7 @@ if (apporte) demarrerSuite(apporte);
 else if (etait === 'h' && lire('hote', REPRISE)) GESTES.reprise_h();
 else if (etait === 'j' && jv && (!c || M.norm(c) === M.norm(jv.code))) GESTES.reprise_j();
 else if (etait === 'u' && lire('un', REPRISE)) GESTES.reprise_u();
-else if (c) aller('joindre', { code: c.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14), nom: lire('nom') || '' });
+else if (c) aller('joindre', { code: netCode(c).slice(0, 14), nom: lire('nom') || '' });
 else dessiner();
 }
 self.Supercheries = { monter };
