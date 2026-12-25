@@ -14,29 +14,17 @@ const actif = v => { try { if (v === undefined) return sessionStorage.getItem(JE
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rid = () => Math.random().toString(36).slice(2, 10);
 
-const LOUP = titre => `<svg class="b-loup" viewBox="7 -10 286 298" role="img" aria-label="${esc(titre)}">
+const LOUP = titre => `<svg class="b-loup" viewBox="4 0 292 246" role="img" aria-label="${esc(titre)}">
 <g stroke="#1b1220" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M36 285c-22-16-20-44 0-54 0-24 26-36 44-26h140c18-10 44 2 44 26 20 10 22 38 0 54z" fill="#fff8ea"/>
 <path d="M62 104c-24-10-44 0-49 22 14 14 36 16 54 4zM238 104c24-10 44 0 49 22-14 14-36 16-54 4z" fill="#ffb3ca"/>
-<path d="M72 96L66 14c0-8 8-10 13-5l54 55zM228 96l6-82c0-8-8-10-13-5l-54 55z" fill="#66779a"/>
-<path d="M84 80l-4-44 34 36zM216 80l4-44-34 36z" fill="#1b1220" stroke="none"/>
-<path d="M150 44c16-14 38-8 44 8 20-4 36 12 32 32 18 6 24 26 12 40 12 14 6 36-12 42 2 20-14 38-34 36H108c-20 2-36-16-34-36-18-6-24-28-12-42-12-14-6-34 12-40-4-20 12-36 32-32 6-16 28-22 44-8z" fill="#fff8ea"/></g>
-<path d="M150 78c34 0 56 16 62 42 4 12 12 20 22 26-6 5-12 7-20 7 2 8 6 14 12 18-8 4-16 4-24 2-8 26-28 48-52 54-24-6-44-28-52-54-8 2-16 2-24-2 6-4 10-10 12-18-8 0-14-2-20-7 10-6 18-14 22-26 6-26 28-42 62-42z" fill="#8797b8"/>
-<path d="M150 80c10 13 14 32 12 48h-24c-2-16 2-35 12-48z" fill="#56668a"/>
-<path d="M150 136c-14-4-32 0-42 10-12 8-26 8-42 0 6 5 12 7 20 7-2 8-6 14-12 18 8 4 16 4 24 2 8 26 28 48 52 54 24-6 44-28 52-54 8 2 16 2 24-2-6-4-10-10-12-18 8 0 14-2 20-7-16 8-30 8-42 0-10-10-28-14-42-10z" fill="#e6ebf5"/>
-<path d="M150 78c34 0 56 16 62 42 4 12 12 20 22 26-6 5-12 7-20 7 2 8 6 14 12 18-8 4-16 4-24 2-8 26-28 48-52 54-24-6-44-28-52-54-8 2-16 2-24-2 6-4 10-10 12-18-8 0-14-2-20-7 10-6 18-14 22-26 6-26 28-42 62-42z" fill="none" stroke="#1b1220" stroke-width="6" stroke-linejoin="round"/>
-<path d="M94 122c12-7 32-5 44 12-14 9-34 6-44-12zM206 120c-12-8-32-6-44 13 14 9 34 6 44-13z" fill="#ffe14a"/>
-<circle cx="126" cy="128" r="7" fill="#1b1220"/><circle cx="194" cy="124" r="7" fill="#1b1220"/><circle cx="128.500" cy="125.500" r="2.200" fill="#fff"/><circle cx="196.500" cy="121.500" r="2.200" fill="#fff"/>
-<path d="M88 119c16-9 38-5 53 16M212 117c-16-10-38-6-53 17" fill="none" stroke="#1b1220" stroke-width="8" stroke-linecap="round"/>
-<path d="M103 101l28 11M196 95c-10-4-20-1-27 8" fill="none" stroke="#1b1220" stroke-width="7" stroke-linecap="round"/>
-<path d="M112 176c14 8 30 9 46 4 16 0 28-8 34-24 2 30-14 50-38 50-20 0-36-10-42-30z" fill="#1b1220"/>
-<path d="M118 180l8 13 7-9 8 13 9-14 9 14 8-15 9 11 7-16c-9 5-16 7-23 6-14 4-28 3-41-2z" fill="#fff"/>
-<path d="M112 176c14 8 30 9 46 4 16 0 28-8 34-24M184 153c5-2 11 0 14 5M106 172c1 4 4 6 8 6" fill="none" stroke="#1b1220" stroke-width="6" stroke-linecap="round"/>
-<path d="M132 152c0-11 36-11 36 0 0 10-11 16-18 16s-18-6-18-16z" fill="#1b1220"/>
-<g stroke="#1b1220" stroke-width="6" stroke-linejoin="round"><path d="M92 214c18 12 37 18 58 18s40-6 58-18l8 18c-20 14-42 21-66 21s-46-7-66-21z" fill="#ff3d7f"/><circle cx="150" cy="250" r="15" fill="#ffc21a"/></g>
-<path d="M142 252h16" stroke="#1b1220" stroke-width="5" stroke-linecap="round"/>
-<g stroke="#1b1220" stroke-width="6" stroke-linejoin="round" fill="#8797b8"><path d="M52 285c-2-20 6-32 16-32 5 0 8 3 9 6 3-4 6-6 11-6 5 0 9 3 10 7 3-3 6-4 10-4 10 0 14 14 12 29zM248 285c2-20-6-32-16-32-5 0-8 3-9 6-3-4-6-6-11-6-5 0-9 3-10 7-3-3-6-4-10-4-10 0-14 14-12 29z"/></g>
-<path d="M77 262v14M98 263v13M223 262v14M202 263v13" stroke="#1b1220" stroke-width="5" stroke-linecap="round"/></svg>`;
+<path d="M72 96L66 14c0-8 8-10 13-5l54 55zM228 96l6-82c0-8-8-10-13-5l-54 55z" fill="#66779a"/><path d="M84 80l-4-44 34 36zM216 80l4-44-34 36z" fill="#1b1220" stroke="none"/>
+<path d="M150 44c16-14 38-8 44 8 20-4 36 12 32 32 18 6 24 26 12 40 12 14 6 36-12 42 2 20-14 38-34 36H108c-20 2-36-16-34-36-18-6-24-28-12-42-12-14-6-34 12-40-4-20 12-36 32-32 6-16 28-22 44-8z" fill="#fff8ea"/>
+<path d="M150 80c40 0 64 22 68 58 4 44-22 104-68 104S78 182 82 138c4-36 28-58 68-58z" fill="#8797b8"/></g>
+<path d="M150 168c40-14 62-4 60 14-8 32-30 57-60 57s-52-25-60-57c-2-18 20-28 60-14z" fill="#e6ebf5"/>
+<circle cx="118" cy="136" r="22" fill="#fff"/><circle cx="184" cy="134" r="17" fill="#fff"/><circle cx="126" cy="139" r="9" fill="#1b1220"/><circle cx="190" cy="136" r="7" fill="#1b1220"/>
+<path d="M90 112l42 12M210 104c-12-6-26-4-34 6" fill="none" stroke="#1b1220" stroke-width="9" stroke-linecap="round"/>
+<path d="M130 164c0-12 40-12 40 0 0 11-12 18-20 18s-20-7-20-18z" fill="#1b1220"/>
+<path d="M108 192c24 12 58 12 86-10-2 30-18 44-42 44-22 0-38-12-44-34z" fill="#1b1220" stroke="#1b1220" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M116 197l9 13 9-10 9 12 9-12 9 11 8-14 9 7 6-12c-22 13-46 14-68 5z" fill="#fff"/></svg>`;
 
 function monter(app, options = {}) {
 app.classList.add('sup');
