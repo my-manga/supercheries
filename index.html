@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supercheries</title>
+<meta name="claude:search" content="Supercheries est un jeu de party en français québécois pour 4 à 10 joueurs. Tout le monde reçoit le même mot secret, sauf l’imposteur. Chacun donne un indice, puis la gang vote pour le démasquer. Se joue avec un cell par personne et un code de partie, sur un écran télé, ou sur un seul cell qu’on se passe. Look vert lime avec un loup déguisé en mouton. Jeu de soirée, jeu de déduction entre amis.">
+<meta name="theme-color" content="#b7d435">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@500;700&family=Caprasimo&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>body{margin:0}</style>
+</head>
+<body>
+<main id="app"></main>
+<noscript>Supercheries a besoin de JavaScript pour fonctionner.</noscript>
+<script src="lib/qrcode-generator-1.4.4.js"></script>
+<script src="lib/tweetnacl-1.0.3.min.js"></script>
+<script src="langues/fr-CA.js"></script>
+<script src="js/reseau.js"></script>
+<script src="js/secret.js"></script>
+<script src="js/orthographe.js"></script>
+<script src="js/correction.js"></script>
+<script src="js/moteur.js"></script>
+<script src="js/supercheries.js"></script>
+<script>Supercheries.monter(document.getElementById('app'));</script>
+</body>
+</html>

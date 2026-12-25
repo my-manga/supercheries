@@ -1,0 +1,111 @@
+/* Look de Supercheries : vert louche, loup déguisé en mouton et rose de collier. Les indices sont écrits sur une feuille lignée. Tout est sous .sup. */
+:root{color-scheme:light dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.sup{--fond:light-dark(#b7d435,#22300f);--encre:light-dark(#1b1220,#eff8d3);--papier:light-dark(#fffef4,#33441b);--texte:light-dark(#1b1220,#f6fbe6);--doux:light-dark(#5b5361,#c5d4a0);--ligne:light-dark(#d5dcb8,#566b33);
+--noir:#1b1220;--rose:#ff5c9a;--bouton:light-dark(#1b1220,#eff8d3);--surbouton:light-dark(#fffef4,#1b1220);--creux:light-dark(#98b51d,#152007);--err:light-dark(#a8123f,#ffb3cb);--titre:Caprasimo,"Cooper Black",Georgia,serif;
+min-height:100vh;min-height:100dvh;box-sizing:border-box;background:var(--fond);color:var(--encre);font:500 17px/1.45 Cabin,system-ui,sans-serif;padding:14px max(16px,calc(50vw - 270px)) 40px;overflow-x:clip}
+.sup *{box-sizing:border-box;min-width:0}
+.sup :is(h1,h2,p,ul,ol){margin:0;padding:0}
+.sup :is(h1,h2),.b-marque,.b-geant,.b-rang{font-family:var(--titre);font-weight:400;line-height:1.08}
+.sup h1{font-size:46px;font-size:clamp(40px,13vw,64px);letter-spacing:-.01em}
+.sup h2{font-size:26px}
+.sup .b-h2{margin:22px 0 12px}
+.b-haut{display:flex;align-items:center;gap:8px;min-height:44px;margin-bottom:12px}
+.b-marque{font-size:21px;margin-right:auto}
+.b-moi-puce{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b-hero{text-align:center;padding:6px 0 16px}
+.b-hero p{max-width:22em;margin:8px auto 0;font-size:18px}
+.b-hero h2{margin-top:10px}
+.sup .b-grandnom{font-size:42px;overflow-wrap:anywhere;margin-top:4px}
+.b-loup{display:block;width:min(240px,60vw);height:auto;margin:0 auto 6px}
+.b-carte{background:var(--papier);color:var(--texte);border-radius:10px;padding:18px;margin:14px 0}
+.b-carte h2+p,.b-carte p+p{margin-top:8px}
+.b-pile{display:grid;gap:12px;margin:14px 0}
+.b-duo{display:flex;gap:10px;margin-top:14px}.b-duo>*{flex:1 1 0}
+.b-btn{display:block;width:100%;min-height:56px;padding:12px 20px;border:0;border-radius:28px;background:var(--bouton);color:var(--surbouton);font:700 18px/1.2 Cabin,system-ui,sans-serif;white-space:normal;cursor:pointer;touch-action:manipulation}
+.b-carte .b-btn,.b-carte .b-inviter{margin-top:14px}
+.b-duo .b-btn{margin-top:0}
+.b-btn:active{transform:scale(.98)}
+.b-btn:disabled{opacity:.4;cursor:not-allowed}
+.b-pale{background:var(--papier);color:var(--texte);box-shadow:inset 0 0 0 2px var(--encre)}
+.sup .b-sel{background:var(--rose);color:var(--noir);box-shadow:none}
+.b-clair{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.b-petit{width:auto;min-height:44px;padding:8px 16px;font-size:16px;border-radius:22px}
+.sup :focus-visible{outline:4px solid var(--rose);outline-offset:2px}
+.sup :is(label,legend){display:block;font-weight:700;margin:14px 0 6px;padding:0}
+.sup input{display:block;width:100%;min-height:54px;padding:10px 14px;border:0;border-bottom:4px solid var(--encre);border-radius:8px 8px 0 0;background:light-dark(#f0f4da,#1d290c);color:var(--texte);font:700 20px/1.35 Cabin,system-ui,sans-serif}
+.sup .b-code{text-transform:uppercase;letter-spacing:2px}
+.sup ::placeholder{color:var(--doux);font-weight:500;opacity:1}
+.b-err{color:var(--err);font-weight:700;margin-top:10px!important}
+.b-long{border:0;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.b-long legend{float:left;width:100%}
+.b-long .b-btn{flex:1 1 76px;margin-top:0;padding:8px 6px;font-size:15px}
+.b-long p{flex:1 1 100%;font-size:15px}
+.b-reglages{margin-bottom:18px}
+a.b-btn{text-align:center;text-decoration:none}
+.b-joueur{display:flex;gap:8px;margin-top:10px}
+.b-carte .b-x{flex:0 0 54px;margin:0;padding:0;font-size:26px}
+.sup details ol{padding-left:22px;margin:12px 0}.sup details li{margin:6px 0}
+.sup summary{cursor:pointer;font-weight:700;min-height:28px}
+.b-menu{color:var(--doux);font-size:15px}
+.b-reprise,.b-sur{box-shadow:0 0 0 4px var(--rose)}
+/* le billet : pareil pour tout le monde, imposteur compris */
+.b-billet{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:158px;margin:12px 0;padding:14px 16px;border:0;border-radius:4px 34px 4px 4px;background:var(--noir);color:#fffef4;font:500 17px/1.3 Cabin,system-ui,sans-serif;text-align:center;touch-action:manipulation}
+button.b-billet{cursor:pointer}
+.b-sceau{background:var(--rose);color:var(--noir);font-weight:700;border-radius:14px;padding:3px 12px;font-size:15px}
+.b-mot{font:400 31px/1.12 var(--titre);margin:10px 0 8px;overflow-wrap:break-word;max-width:100%}
+.b-mot::first-letter{text-transform:uppercase}
+.b-mot-dit:empty{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .b-billet{box-shadow:0 0 0 2px var(--ligne)}}:root[data-theme=dark] .b-billet{box-shadow:0 0 0 2px var(--ligne)}
+.b-etiq{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:700}
+.b-etiq b{background:var(--rose);color:var(--noir);border-radius:14px;padding:3px 12px}
+.b-etiq .b-m1{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.b-minut{display:flex;align-items:center;gap:12px;margin:12px 0;font-weight:700}
+.b-minut span{flex:none;min-width:7.2em;text-align:right;font-variant-numeric:tabular-nums}
+.b-barre{flex:1;height:10px;border-radius:5px;overflow:hidden;background:var(--creux)}
+.b-barre i{display:block;height:100%;width:100%;background:var(--encre);transition:width 1s linear}
+/* la feuille d'indices */
+.b-feuille{list-style:none;background:var(--papier);color:var(--texte);border-radius:4px;padding:6px 0!important;margin:14px 0!important;border-left:6px double var(--rose)}
+.b-feuille li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;align-items:baseline;padding:11px 14px 9px;border-bottom:2px solid var(--ligne)}
+.b-feuille li:last-child{border-bottom:0}
+.b-feuille span{font-weight:700;overflow-wrap:anywhere}
+.b-feuille :is(b,i){font-size:21px;line-height:1.2;overflow-wrap:break-word}
+.b-feuille b{font-family:var(--titre);font-weight:400}.b-feuille b::first-letter,.b-suspect b::first-letter{text-transform:uppercase}
+.b-feuille i,.b-suspect i{color:var(--doux);font-size:17px}
+.b-feuille .b-tour{background:var(--rose);color:var(--noir)}.b-feuille .b-tour i{color:var(--noir)}
+.b-bilan li{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.b-bilan span{font-weight:500}
+.b-suspects{display:grid;gap:10px}
+.b-suspect{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;align-items:baseline;width:100%;min-height:58px;padding:14px 16px;border:0;border-radius:10px;background:var(--papier);color:var(--texte);font:500 17px/1.3 Cabin,system-ui,sans-serif;text-align:left;cursor:pointer;touch-action:manipulation}
+.b-suspect span{font-weight:700;overflow-wrap:anywhere}.b-suspect b{font:400 21px/1.2 var(--titre);overflow-wrap:break-word}
+.b-sel i{color:inherit}
+.b-accuses{list-style:none;display:grid;gap:10px}
+.b-accuses li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;background:var(--papier);color:var(--texte);border-radius:10px;padding:14px 16px}
+.b-accuses b{flex:1 1 60%;font:400 23px/1.15 var(--titre);overflow-wrap:anywhere}.b-accuses em{flex:none;font-style:normal;font-weight:700;background:var(--rose);color:var(--noir);border-radius:14px;padding:3px 12px}.b-accuses span{flex:1 0 100%}
+.b-demasque{animation:b-monte .5s ease-out}
+.b-pts{background:var(--rose);color:var(--noir);border-radius:12px;padding:2px 9px;white-space:nowrap}
+.b-dit{margin:14px 0!important;text-align:center;font-weight:700}
+.b-hote{display:flex;justify-content:center;margin-top:22px}
+.b-puces{display:flex;flex-wrap:wrap;gap:8px;list-style:none;justify-content:center}
+.b-puces li{background:var(--bouton);color:var(--surbouton);font-weight:700;border-radius:20px;padding:7px 15px;overflow-wrap:anywhere}
+.b-puces :is(.b-absent,.b-pasfait){background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}.b-puces .b-absent{text-decoration:line-through}
+.b-inviter{text-align:center}
+#n-qr{width:230px;margin:0 auto 12px;background:#fff;padding:14px;border-radius:8px}#n-qr svg{display:block;width:100%;height:auto}
+.b-inviter p{overflow-wrap:anywhere}
+.sup .b-codegros{font:400 32px/1.1 var(--titre);color:#fffef4;background:var(--noir);border-radius:4px 24px 4px 4px;text-align:center;padding:14px 6px;margin-top:14px;letter-spacing:.02em}
+.b-passe{text-align:center;padding:64px 0 48px;font-size:19px;font-weight:700}
+.b-geant{font-size:48px;overflow-wrap:anywhere;margin:12px 0 20px!important}
+.b-tableau{list-style:none;display:grid;gap:4px;margin-top:12px!important}
+.b-tableau li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-weight:700}
+.b-tableau .b-premier{background:var(--noir);color:#fffef4;font-size:20px}
+.b-tableau .b-moi{box-shadow:inset 0 0 0 3px var(--rose)}
+.b-rang{flex:0 0 1.5em;font-size:20px}.b-nom{flex:1;overflow-wrap:anywhere}.b-tot{white-space:nowrap;font-variant-numeric:tabular-nums}
+/* l'écran télé */
+.sup.b-tele{padding:22px max(24px,calc(50vw - 520px)) 40px;font-size:20px}
+.b-tele :is(.b-h2,.b-minut,.b-etiq){font-size:clamp(21px,2.4vw,30px)}
+.b-tele .b-feuille li{font-size:clamp(20px,2.2vw,28px)}.b-tele .b-feuille b{font-size:clamp(26px,3vw,40px)}.b-tele .b-feuille i{font-size:clamp(18px,2vw,24px)}
+.b-tele .b-mot{font-size:clamp(34px,4.6vw,60px)}.b-tele .b-grandnom{font-size:clamp(46px,7vw,92px)}
+.b-tele .b-codegros{font-size:clamp(34px,5vw,60px)}.b-tele #n-qr{flex:none;width:clamp(200px,19vw,330px);margin-bottom:0}
+@media (min-width:860px){.b-deux{display:grid;grid-template-columns:1fr 1.2fr;gap:36px;align-items:start}.b-deux .b-loup{width:100%;max-width:380px}.b-tele .b-inviter{display:flex;gap:22px;align-items:center;text-align:left}.b-tele .b-reglages{display:grid;grid-template-columns:1fr 1fr;gap:18px}}
+@keyframes b-monte{0%{transform:translateY(40px);opacity:0}100%{transform:none;opacity:1}}
+@media (max-width:360px){.b-mot{font-size:27px}.b-geant{font-size:40px}}
+@media (prefers-reduced-motion:reduce){.b-demasque{animation:none}.b-barre i{transition:none}}
