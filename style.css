@@ -110,3 +110,5 @@ button.b-billet{cursor:pointer}
 @keyframes b-monte{0%{transform:translateY(40px);opacity:0}100%{transform:none;opacity:1}}
 @media (max-width:360px){.b-mot{font-size:27px}.b-geant{font-size:40px}}
 @media (prefers-reduced-motion:reduce){.b-demasque{animation:none}.b-barre i{transition:none}}
+/* Changer de jeu */
+.b-jeux .b-btn small{display:block;margin-top:3px;font-weight:700;font-size:14px;opacity:.85}
