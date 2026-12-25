@@ -43,7 +43,7 @@ min-height:100vh;min-height:100dvh;box-sizing:border-box;background:var(--fond);
 .b-long .b-btn{flex:1 1 76px;margin-top:0;padding:8px 6px;font-size:15px}
 .b-long p{flex:1 1 100%;font-size:15px}
 .b-reglages{margin-bottom:18px}
-a.b-btn{text-align:center;text-decoration:none}
+a.b-btn{display:grid;place-items:center;text-align:center;text-decoration:none}
 .b-joueur{display:flex;gap:8px;margin-top:10px}
 .b-carte .b-x{flex:0 0 54px;margin:0;padding:0;font-size:26px}
 .sup details ol{padding-left:22px;margin:12px 0}.sup details li{margin:6px 0}
