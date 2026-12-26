@@ -25,7 +25,7 @@ const att = async (f, m) => { for (let i = 0; i < 100; i++) { if (f()) return; a
   for (let i = 1; i <= 4; i++) {
     for (let n = 0; n < 10; n++) { await att(() => c.some(x => x.q('#n-rep') && x.t().includes(`Mot ${i} de 4`)), 'tour'); const x = c.find(x => x.q('#n-rep')); x.form('f-rep', { 'n-rep': `<b>éàü</b> éééééééé ${i}${n}`.padEnd(28, 'é') }); await att(() => !x.q('#n-rep'), 'envoyé'); }
     for (const x of c) { await att(() => x.q('[data-a=voter]'), 'voter'); assert(!x.q('.b-suspect b b'), 'HTML échappé'); x.tap('voter'); }
-    await att(() => a.t().includes('Les accusations'), 'dévoile'); while (!a.t().includes('Total :')) { a.tap('h_passer'); await dors(30); } a.tap('h_passer');
+    await att(() => a.t().includes('Les accusations'), 'dévoile'); while (!/Total\s:/.test(a.t())) { a.tap('h_passer'); await dors(30); } a.tap('h_passer');
   }
   await att(() => c[3].t().includes('Les mots de la partie'), 'fin'); assert(maxi < 4000, 'trop gros : ' + maxi); console.log('page Claude à 10 : OK, message le plus gros :', maxi, 'octets'); process.exit();
 })().catch(e => { console.log('RATÉ', e.message.slice(0, 500), maxi); process.exit(1); });
