@@ -1,15 +1,15 @@
-/* Look de Supercheries : vert louche, loup déguisé en mouton et rose de collier. Les indices sont écrits sur une feuille lignée. Tout est sous .sup. */
+/* Look de Supercheries : lime louche (couleurs « Soirée » de la page Folleries), loup déguisé en mouton et rose de collier. Les indices sont écrits sur une feuille lignée. Tout est sous .sup. */
 :root{color-scheme:light dark}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-.sup{--champ:#f0f4da;--fond:#b7d435;--encre:#1b1220;--papier:#fffef4;--texte:#1b1220;--doux:#5b5361;--ligne:#d5dcb8;
---noir:#1b1220;--rose:#ff5c9a;--bouton:#1b1220;--surbouton:#fffef4;--creux:#98b51d;--err:#a8123f;--titre:Caprasimo,"Cooper Black",Georgia,serif;
+.sup{--champ:#f4f1fb;--fond:#d6e83e;--encre:#1d0b45;--papier:#ffffff;--texte:#1d0b45;--doux:#5b5180;--ligne:#ddd7ee;
+--noir:#1d0b45;--rose:#ff86bf;--bouton:#1d0b45;--surbouton:#ffffff;--creux:#a9b81f;--err:#a8123f;--titre-jeu:#1d0b45;--alerte:#a8123f;--titre:Caprasimo,"Cooper Black",Georgia,serif;
 min-height:100vh;min-height:100dvh;box-sizing:border-box;background:var(--fond);color:var(--encre);font:500 17px/1.45 Cabin,system-ui,sans-serif;padding:14px max(16px,calc(50vw - 270px)) 40px;overflow-x:clip}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sup{--champ:#1d290c;--fond:#22300f;--encre:#eff8d3;--papier:#33441b;--texte:#f6fbe6;--doux:#c5d4a0;--ligne:#566b33;--bouton:#eff8d3;--surbouton:#1b1220;--creux:#152007;--err:#ffb3cb}}
-:root[data-theme=dark] .sup{--champ:#1d290c;--fond:#22300f;--encre:#eff8d3;--papier:#33441b;--texte:#f6fbe6;--doux:#c5d4a0;--ligne:#566b33;--bouton:#eff8d3;--surbouton:#1b1220;--creux:#152007;--err:#ffb3cb}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sup{--champ:#190a3d;--fond:#190a3d;--fx-ligne:#a98bff;--encre:#ffffff;--papier:#2f1a63;--texte:#ffffff;--doux:#c9bdf0;--ligne:#5a4598;--bouton:#d6e83e;--surbouton:#1d0b45;--creux:#0d0424;--err:#ffb3cb;--titre-jeu:#d6e83e;--alerte:#ff9ac8}}
+:root[data-theme=dark] .sup{--champ:#190a3d;--fond:#190a3d;--fx-ligne:#a98bff;--encre:#ffffff;--papier:#2f1a63;--texte:#ffffff;--doux:#c9bdf0;--ligne:#5a4598;--bouton:#d6e83e;--surbouton:#1d0b45;--creux:#0d0424;--err:#ffb3cb;--titre-jeu:#d6e83e;--alerte:#ff9ac8}
 .sup *{box-sizing:border-box;min-width:0}
 .sup :is(h1,h2,p,ul,ol){margin:0;padding:0}
 .sup :is(h1,h2),.b-marque,.b-geant,.b-rang{font-family:var(--titre);font-weight:400;line-height:1.08}
-.sup h1{font-size:46px;font-size:clamp(40px,13vw,64px);letter-spacing:-.01em}
+.sup h1{color:var(--titre-jeu);font-size:46px;font-size:clamp(40px,13vw,64px);letter-spacing:-.01em}
 .sup h2{font-size:26px}
 .sup .b-h2{margin:22px 0 12px}
 .b-haut{display:flex;align-items:center;gap:8px;min-height:44px;margin-bottom:12px}
@@ -118,7 +118,7 @@ button.b-billet{cursor:pointer}
 .b-marque,.b-haut .b-btn{flex:none}
 .sup [aria-busy=true]{opacity:.6}
 /* finition commune : les couleurs de Supercheries */
-.sup{--fx-accent:var(--rose);--fx-sur-accent:var(--noir);--fx-carte:var(--papier);--fx-encre:var(--texte);--fx-creux:color-mix(in srgb,var(--texte) 7%,var(--papier));--fx-sol:var(--fond);--fx-alerte:#c2104e;--fx-titre:var(--titre)}
+.sup{--fx-accent:var(--rose);--fx-sur-accent:var(--noir);--fx-carte:var(--papier);--fx-encre:var(--texte);--fx-creux:color-mix(in srgb,var(--texte) 7%,var(--papier));--fx-sol:var(--fond);--fx-alerte:var(--alerte);--fx-titre:var(--titre)}
 .b-petithero .b-loup{width:min(150px,40vw);margin-bottom:0}
 .b-feuille li,.b-suspect{grid-template-columns:auto minmax(0,2fr) minmax(0,3fr)!important;align-items:center!important;gap:10px!important}
 .b-bilan li{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
