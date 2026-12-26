@@ -9,6 +9,8 @@ const SITE_PUBLIC = 'https://my-manga.github.io/supercheries/';
 const FOLLERIES = 'https://my-manga.github.io/folleries/';   // la page qui mène à tous les jeux
 
 const F = self.FolleriesFinition;
+// La pause de l'hôte (js/pause.js). Sans ce fichier (page gardée d'une vieille version), le jeu marche sans pause.
+const Z = self.FolleriesPause || { bouton: () => '', bandeau: () => '', arreter() {}, repartir() {}, signaler() {}, court: () => '' };
 // Page gardée d'une vieille version avec des fichiers neufs (le quart d'heure après une mise en ligne) : on relit la page une fois.
 if (!F) { let deja = 1; try { deja = sessionStorage.getItem('relue'); sessionStorage.setItem('relue', '1'); } catch {} if (!deja) fetch(location.pathname, { cache: 'reload' }).then(() => location.reload(), () => {}); }
 const lire = (k, max) => { try { const v = JSON.parse(localStorage.getItem(JEU + '-' + k)); return v && (!max || Date.now() - v.ts < max) ? v.v : null; } catch { return null; } };
@@ -126,14 +128,14 @@ const genre = () => S.v === 'un' ? GENRES[L.ph] || '' : S.v === 'jeu' || S.v ===
 const etatPouls = () => ({ ...L, qn: L.i + 1, tot: L.mots.length, m: M.multDe(L.i + 1, L.mots.length), r: L.i, t: 99, tm: 1 });
 const pouls = s => { const moi = J && s.pl.find(p => p.k === J.k), der = false; return {
   jeu: JEU + s.g, role: S.v === 'un' ? 'un' : S.v === 'tele' ? 'tele' : H ? 'hote' : 'joueur', type: genre(), ecran: [s.ph, s.r, s.st, s.ph === 'indices' ? s.tour : ''].join(),
-  n: s.pl.filter(p => !p.g).length, t: s.t, tm: s.tm, m: s.m, qn: s.qn, etape: s.st, moi: !!moi, fini: !!moi?.ok,
+  n: s.pl.filter(p => !p.g).length, t: s.pz ? 99 : s.t, tm: s.tm, m: s.m, qn: s.qn, etape: s.st, moi: !!moi, fini: !!moi?.ok,
   gagnante: s.ph === 'devoile' && der, suspense: s.ph === 'devoile' && !!s.st, double_: F.t(langue, 'double'), final_: F.t(langue, 'finale') }; };
 // Ce qui compte comme un nouvel écran (retour en haut). Pendant les indices, seulement quand ça devient mon tour.
 const cran = s => !s ? '' : s.ph + s.r + (s.ph === 'indices' ? (J && monTour(s) ? 'moi' : '') : s.ph === 'devoile' ? s.st : '');
 function direct(s) {   // ce qui bouge chaque seconde, sans redessiner
   const mettre = (k, x) => app.querySelectorAll(`[data-l="${k}"]`).forEach(e => { if (e.textContent !== x) e.textContent = x; });
   const la = s.pl.filter(p => !p.g && !p.w), faits = la.filter(p => p.ok).length;
-  mettre('t', brut('reste', { n: s.t }));
+  mettre('t', s.pz ? Z.court(langue) : brut('reste', { n: s.t })); app.classList.toggle('fx-gele', !!s.pz); Z.signaler(s.g, s.pz);
   mettre('votes', brut('votes_faits', { n: faits, total: la.length })); F.suivre(app, pouls(s));
   const b = app.querySelector('#n-barre'); if (b) b.style.width = Math.min(100, 100 * s.t / (s.tm || 1)) + '%';
 }
@@ -255,7 +257,10 @@ const confirmation = () => S.sur === true ? question('quitter') : S.sur === 'c' 
 // À la fin d'une partie. Sur plusieurs cells, la question se pose à la place du bouton : l'hôte qui s'en va ferme la partie de tout le monde.
 const versFolleries = () => R.surClaude ? '' : S.sur === 'f' ? question('folleries_oui') : btn('folleries', 'b_folleries', 'b-clair');
 const autreVersion = () => { const l = H.pl.filter(p => p.ov && !p.g).map(p => p.n); return l.length ? `<div class="b-carte b-sur"><p>${t('version_h', { n: l.length, noms: noms(l) })}</p></div>` : ''; };
-const seul = () => H && !['salon', 'fin'].includes(H.ph) && !H.mq && !H.pl.some(p => !p.g && p.k !== H.moi?.k) ? message('manque', 'seul_texte') : '';
+const seul = () => H && !H.pz && !['salon', 'fin'].includes(H.ph) && !H.mq && !H.pl.some(p => !p.g && p.k !== H.moi?.k) ? message('manque', 'seul_texte') : '';
+const arretable = () => !!H && !H.pz && !['salon', 'fin'].includes(H.ph);
+const bPause = () => arretable() ? Z.bouton(langue, 'b-btn b-petit b-clair') : '';
+const surPause = s => s.pz ? Z.bandeau(langue, { hote: !!H, absents: s.pl.filter(p => p.g).map(p => p.n), cls: 'b-btn' }) : '';
 const message = (a, b, v, boutons = '') => `<section class="b-carte"><h2>${t(a, v)}</h2><p>${t(b, v)}</p>${boutons}</section>`;
 const passer = k => `<div class="b-hote">${btn('h_passer', k, 'b-petit b-clair')}</div>`;
 const suivantHote = s => s.mq ? btn('h_finir', 'b_finir', 'b-pale') : btn('h_passer', s.qn < s.tot ? 'b_suivant_mot' : 'b_gagnant');
@@ -276,9 +281,10 @@ const monTour = s => { const moi = moiDans(s); return !!moi && !moi.h && !moi.w 
 
 function vueJeu() {
   const s = J.hs, k = J.k; if (s?.ph === 'fin') J.fin = s; else if (s && s.ph !== 'ferme' && !s.va) J.fin = null;
-  const reste = J.fin && !H ? vueFin(J.fin, k) : ''; let tete = haut(`<span class="b-moi-puce">${esc(J.nom)}</span>${S.sur ? '' : btn('sur', 'quitter', 'b-petit b-clair')}`) + confirmation();
+  const reste = J.fin && !H ? vueFin(J.fin, k) : ''; let tete = haut(`<span class="b-moi-puce">${esc(J.nom)}</span>${S.sur ? '' : bPause() + btn('sur', 'quitter', 'b-petit b-clair')}`) + confirmation();
   if (s && s.ph !== 'ferme' && !H && s.ver !== VERSION) tete += `<div class="b-carte b-sur"><p>${t('version_j')}</p>${btn('recharger', 'b_recharger')}</div>`;
   if (H) tete += autreVersion() + seul();
+  if (s?.pz) tete += surPause(s);
   if (s?.va || !s && J.va && Date.now() - J.va < 600000) return haut(retour()) + vueChange('va_joueur') + reste;
   if (!s && reste) return tete + reste + `<p class="b-dit">${t('fin_seule')}</p><div class="b-pile">${versFolleries()}</div>`;
   if (!s) return tete + (J.trouve ? message('hote_parti', 'hote_parti2') : message('introuvable', 'introuvable2', { code: J.code }, `<div class="b-pile">${btn('reessayer', 'b_reessayer')}${btn('autre_code', 'b_autre', 'b-pale')}</div>`));
@@ -316,7 +322,7 @@ ${puces(s.pl)}${enChemin(s)}<p class="b-dit">${t('joueurs_n', { n })}. ${manque 
 }
 // L'écran télé : il tient la partie et montre ce que tout le monde a le droit de voir. Jamais le mot ni l’imposteur avant le dévoilement.
 function vueTele(s) {
-  const tete = haut(`<span class="b-moi-puce">${t('code_de', { code: H.c })}</span>${S.sur ? '' : btn('sur', 'quitter', 'b-petit b-clair')}`) + confirmation() + autreVersion() + seul();
+  const tete = haut(`<span class="b-moi-puce">${t('code_de', { code: H.c })}</span>${S.sur ? '' : bPause() + btn('sur', 'quitter', 'b-petit b-clair')}`) + confirmation() + autreVersion() + seul() + surPause(s);
   switch (s.ph) {
   case 'salon': return `${tete}<div class="b-deux">${hero(`<h1>${t('titre')}</h1>`)}<div>${salonHote(s)}</div></div>`;
   case 'indices': return `${tete}${etiquette(s)}${minuterie()}<h2 class="b-h2">${t('a_nom', { nom: nomDe(s, s.tour) })}</h2>${feuille(enOrdre(s), { tour: s.tour })}<p class="b-dit">${t('tele_mot')}</p>${passer('b_tour')}`;
@@ -399,10 +405,10 @@ function recevoir() {
     ecouter(pl, x.ici ? x.rep : typeof x.x === 'string' && pl.p ? ouvrirRep(pl, x.x) : null);
   }
   if (H.mq && H.pl.filter(p => !p.g).length >= M.MIN_RONDE) { H.mq = 0; H.t = Math.min(H.t, 3); }   // la gang est revenue : on repart
-  if (H.ph === 'indices' && !tourBon()) prochain();
+  if (H.ph === 'indices' && !H.pz && !tourBon()) prochain();   // sur pause, celui dont le cell dort perd pas son tour
   const la = presents();
   if (H.ph === 'vote' && la.length && la.every(p => H.votes[p.id])) H.t = Math.min(H.t, 3);
-  if (H.ph === 'chance' && !la.some(p => p.id === H.im)) return suite();
+  if (H.ph === 'chance' && !H.pz && (H.es || !la.some(p => p.id === H.im))) return suite();
   pousser();
 }
 const lus = new Map();   // une enveloppe déjà ouverte est pas rouverte chaque fois
@@ -416,7 +422,7 @@ function ecouter(pl, o) {
     else H.rep[pl.id] = bon;
   }
   if (H.ph === 'vote' && typeof o.v === 'string' && o.v !== pl.id && H.ordre.includes(o.v)) H.votes[pl.id] = o.v;
-  if (H.ph === 'chance' && pl.id === H.im && typeof o.c === 'string' && o.c.trim() && !H.es) { H.es = o.c.trim().slice(0, M.MAX_INDICE + 6); suite(); }
+  if (H.ph === 'chance' && pl.id === H.im && typeof o.c === 'string' && o.c.trim() && !H.es) { H.es = o.c.trim().slice(0, M.MAX_INDICE + 6); if (!H.pz) suite(); }
 }
 const tourBon = () => H.tour && !H.rep[H.tour] && !H.passe[H.tour] && !parId(H.tour)?.g;
 // Le prochain sans indice. Quelqu'un d'absent est sauté, et repris plus tard s'il revient avant le vote.
@@ -425,8 +431,10 @@ function prochain() {
   if (!id) { H.tour = null; H.ph = 'vote'; H.t = H.tm = T_VOTER; return; }
   H.t = H.tm = H.tour ? T_TOUR : T_PREMIER; H.tour = id;
 }
+let gel = 0;
 function tic() {
   if (!H || H.ph === 'salon' || H.ph === 'fin') return;
+  if (H.pz) { if (++gel % 60 === 0) envoye = ''; return pousser(); }   // sur pause; la partie est regardée comme fraîche même après une longue pause
   if (!presents().some(p => p.k !== H.moi?.k)) return pousser();   // tout le monde est parti : on met en pause
   if (salle?.enLigne && !salle.enLigne()) return pousser();       // cet appareil a perdu le réseau : le temps des autres arrête
   if (parId(H.ph === 'indices' ? H.tour : H.ph === 'chance' ? H.im : '')?.c) return pousser();   // on attend celui dont c'est le tour s'il vient de tomber (30 s)
@@ -466,7 +474,7 @@ const bilan = (mot, n, d, devine) => ({ m: mot.m, n, q: !d.demasque ? 'sauve' : 
    ces deux-là voyagent seulement dans env, une enveloppe scellée par joueur, toutes de la même taille. */
 function etat() {
   const ronde = H.ph !== 'salon' && H.ph !== 'fin', cache = ronde && H.ph !== 'points';
-  const s = { c: H.c, ver: VERSION, g: H.g, k: H.cat, ph: H.ph, r: H.r, qn: H.qn, tot: H.tot, m: M.multDe(H.qn, H.tot), t: Math.max(0, H.t), tm: H.tm, p: H.cle.pub, e: H.ne,
+  const s = { c: H.c, ver: VERSION, g: H.g, k: H.cat, ph: H.ph, r: H.r, qn: H.qn, tot: H.tot, m: M.multDe(H.qn, H.tot), t: Math.max(0, H.t), tm: H.tm, ...(H.pz && { pz: 1 }), p: H.cle.pub, e: H.ne,
     pl: H.pl.map(p => ({ k: p.k, i: p.id, n: p.n, s: p.s, ...(H.ph === 'points' && { d: p.d }), ...(p.g && { g: 1 }), ...(H.ph === 'vote' && H.votes[p.id] && { ok: 1 }), ...(cache && H.rep[p.id] && { h: H.rep[p.id] }), ...(H.ph === 'indices' && H.passe[p.id] && { ps: 1 }), ...(cache && !joue(p) && { w: 1 }) })) };
   if (Object.keys(H.ref).length) s.ref = H.ref;
   if (cache) s.o = H.ordre;
@@ -517,6 +525,7 @@ async function joindre(code, nom, avant) {
       if (neuve || J.pour !== s.p) { J.pour = s.p; envoyer(); }
     }
     if (h) J.trouve = true; else if (!J.trouve) return;
+    if (J.hs?.pz) garderJ();   // une longue pause fait pas vieillir la reprise
     if (S.v === 'attente') { S.v = 'jeu'; garderRetour(); }
     if (S.v === 'jeu') { if (J.hs) suivre(J.hs); dessiner(); if (J.hs) envoiAuto(J.hs); }
   });
@@ -541,6 +550,7 @@ function faute(texte, x, pl) {
 }
 function donner(texte) { const r = reponses(J.hs); r.a = texte; r.n++; J.brouillon = null; S.err = ''; S.voir = false; envoyer(); if (!H) dessiner(); }
 function envoiAuto(s) {   // Le temps achève : ce qui est écrit part tout seul.
+  if (s.pz) return;
   if (s.t > 2 || J.brouillon?.r !== s.r + s.ph || !J.brouillon.t.trim()) return;
   const x = J.brouillon.t.trim(), moi = moiDans(s); if (!moi) return;
   if (s.ph === 'indices' && s.tour === moi.i && !enRoute(s, moi) && !moi.h && !faute(x, secret(s), s.pl)) donner(x);
@@ -615,8 +625,10 @@ const GESTES = {
   h_long(i) { H.tot = i; pousser(); },
   h_cat(i, v) { H.cat = S.cat = v; pousser(); },
   h_partir: partir,
-  h_passer() { suite(); },
-  h_finir() { finir(); },
+  pause() { if (!arretable()) return; Z.arreter(H); pousser(); },
+  repartir() { if (!H?.pz) return; Z.repartir(H); recevoir(); },
+  h_passer() { if (!H.pz) suite(); },
+  h_finir() { if (!H.pz) finir(); },
   h_encore() { H.ph = 'salon'; H.ordre = []; H.pl = H.pl.filter(p => !p.g); H.pl.forEach(p => { p.s = p.d = 0; }); pousser(); },
   voter(i, v) {
     if (S.v === 'un') { L.votes[L.ordre[L.pos]] = +v.slice(1); if (++L.pos < L.pl.length) return montrerUn('passe'); L.pos = 0; L.d = M.depouiller(L.votes, L.im); return montrerUn('devoile'); }
@@ -630,7 +642,7 @@ const GESTES = {
   un_quitter() { L = S.so = null; garder('un', null); actif(''); aller('accueil'); }
 };
 const doigt = e => e.isTrusted || self.FOLLERIES_DOIGT;
-app.addEventListener('click', e => { if (H || J || L) eveil(); const b = e.target.closest('[data-a]'); if (b && doigt(e) && Date.now() - neufA < 350) return; if (b && !b.disabled) GESTES[b.dataset.a]?.(+b.dataset.i, b.dataset.i); });
+app.addEventListener('click', e => { if (H || J || L) eveil(); const b = e.target.closest('[data-a]'); if (b && b.dataset.a !== 'pause' && doigt(e) && Date.now() - neufA < 350) return; if (b && !b.disabled) GESTES[b.dataset.a]?.(+b.dataset.i, b.dataset.i); });
 F.installer(app);
 app.addEventListener('input', e => { if (e.target.id === 'n-rep' && S.v === 'un') S.saisie = e.target.value; if (e.target.id === 'n-rep' && S.v === 'jeu' && J?.hs) { J.brouillon = { r: J.hs.r + J.hs.ph, t: e.target.value }; garderJ(); } });
 app.addEventListener('submit', e => {
