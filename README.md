@@ -19,6 +19,14 @@ Mêmes modes, mêmes mots et même ordre que les deux autres (règle de JS : gar
 L'appareil qui tient la partie diffuse le même message à tout le monde. Le mot et le rôle y sont donc jamais en clair : chaque joueur a une enveloppe scellée à son nom (`js/secret.js`, TweetNaCl), et toutes les enveloppes ont la même taille. Les indices, votes et mots tentés sont scellés aussi en route vers l'hôte. L'écran télé reçoit le mot seulement à la fin. Le billet du mot a la même couleur et la même taille pour l'imposteur, et il se referme tout seul. En mode un seul téléphone, recharger la page ramène à « Passe le cell à ».
 Limite connue : l'appareil qui tient la partie garde le mot et le rôle dans sa mémoire. Un hôte qui fouille avec des outils de développeur pourrait tricher.
 
+## Pause, « Je reviens » et rythme
+
+Pareil dans tous les jeux (`js/temps.js`, `langues/temps.fr-CA.js`, fin de `finition.css`).
+
+- **Pause** : l'hôte arrête le temps pour tout le monde (bouton à deux barres, en haut) et repart quand il veut, avec au moins 10 s devant lui. Les réponses et les votes passent quand même pendant ce temps-là.
+- **Je reviens** : un joueur se retire un moment (bouton au bas de son écran). La partie continue sans l'attendre; son nom, sa place et ses points l'attendent.
+- **Rythme** : Relax, Normal ou Vite, choisi au salon et retenu pour tous les jeux. Vite raccourcit surtout l'écriture, jamais le vote.
+
 ## Fichiers
 
 - `langues/fr-CA.js` : tous les textes et la banque de mots. Autre langue : copier, traduire, changer la clé, ajouter une ligne `<script>`.
